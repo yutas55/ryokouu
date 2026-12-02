@@ -218,7 +218,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
   Widget build(BuildContext context) {
     return Scaffold(
       backgroundColor: Colors.white,
-      appBar: const RyokouTopBar(title: 'FORM DATA DIRI'),
+      appBar: const RyokouTopBar(title: 'FORM UBAH DATA DIRI'),
       body: SafeArea(
         top: false,
         child: SingleChildScrollView(
@@ -231,7 +231,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
                 _buildHeader(),
                 const SizedBox(height: 16),
                 const Text(
-                  'Form Data Diri',
+                  'FORM UBAH DATA DIRI',
                   style: TextStyle(
                     fontSize: 17,
                     fontWeight: FontWeight.w600,
