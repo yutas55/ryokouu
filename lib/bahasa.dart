@@ -139,6 +139,17 @@ final List<_Pola> _pola = [
     RegExp(r'^(\d+) Hari$'),
     (m) => '${m[1]} ${_jml(m[1], 'Day', 'Days')}',
   ),
+    _Pola(
+      RegExp(r'^(\d+) menit yang lalu$'),
+      (m) => '${m[1]} ${_jml(m[1], 'minute', 'minutes')} ago',
+  ),
+  _Pola(
+    RegExp(r'^(\d+) jam yang lalu$'),
+    (m) => '${m[1]} ${_jml(m[1], 'hour', 'hours')} ago',
+  ),
+  _Pola(
+    RegExp(r'^Kemarin, (.+)$'), (m) => 'Yesterday, ${m[1]}'
+  ),
 ];
 
 /// Versi HURUF BESAR dari kamus (untuk judul hasil toUpperCase()).
@@ -603,4 +614,34 @@ const Map<String, String> _en = {
   'Halaman pembayaran belum tersedia': 'Payment page is not available yet',
   'Isi tanggal ambil terlebih dahulu': 'Please fill in the pick-up date first',
   'Konfirmasi lokasi pertemuan terlebih dahulu': 'Please confirm the meeting location first',
+    'Notifikasi': 'Notifications',
+  'AKTIVITAS & TRANSAKSI': 'ACTIVITY & TRANSACTIONS',
+  'Pemberitahuan Sewa': 'Rental Notifications',
+  'Tandai Dibaca': 'Mark as Read',
+  'Pilih Tanggal': 'Select Date',
+  'Hari Ini': 'Today',
+  'Segera Berakhir': 'Ending Soon',
+  'Unit Siap': 'Unit Ready',
+  'Tagihan Denda': 'Fine Bill',
+  'Info Waktu Sewa': 'Rental Time Info',
+  'Masa Sewa Tinggal 2 Jam Lagi!': 'Only 2 Hours Left on Your Rental!',
+  'Penyewaan motor': 'Your rental of the motorcycle',
+  'akan berakhir pada pukul': 'will end at',
+  '. Harap segera kembalikan unit ke Garasi Ryokou Suhat, Malang atau lakukan perpanjangan sebelum batas waktu habis. Pastikan indikator BBM pada posisi sesuai serah terima.': '. Please return the unit to Ryokou Suhat Garage, Malang, or extend your rental before the time runs out. Make sure the fuel indicator is at the same level as at handover.',
+  'Motor Honda Beat Street Siap Digunakan!': 'Honda Beat Street Motorcycle Is Ready to Use!',
+  'Unit yang anda beri notifikasi pengingat sudah bisa disewa!': 'The unit you set a reminder for is now available to rent!',
+  'Pemberitahuan Denda Keterlambatan': 'Late Return Fine Notice',
+  'Pengembalian unit motor': 'The return of the motorcycle',
+  'tercatat melewati batas waktu sewa selama 1 jam. Denda terhitung sebesar': 'was recorded as 1 hour past the rental time limit. The fine is calculated at',
+  'sesuai dengan ketentuan operasional RYOKOU.': 'according to RYOKOU operational terms.',
+  'Pengingat Pengembalian Hari Ini': 'Return Reminder for Today',
+  'Waktu sewa motor': 'The rental time for the motorcycle',
+  'tersisa 4 jam lagi. Pastikan bahan bakar saat pengembalian berada pada Bar 3 (Penuh) sesuai dengan catatan serah terima awal.': 'has 4 hours left. Make sure the fuel level on return is at Bar 3 (Full), as noted at the initial handover.',
+  'Baru saja': 'Just now',
+  'Semua notifikasi ditandai dibaca': 'All notifications marked as read',
+  'Semua notifikasi sudah dibaca': 'All notifications are already read',
+  'Pilih tanggal notifikasi': 'Select notification date',
+  'Kembali': 'Back',
+  'Tidak ada notifikasi': 'No notifications',
+  'Coba pilih tanggal lain.': 'Try choosing another date.',
 };

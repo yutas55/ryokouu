@@ -1,6 +1,8 @@
 import 'package:flutter/material.dart' hide Text;
 import 'package:ryokou/bahasa.dart';
 
+import '../data/notifikasi.dart';
+import '../notifikasi_screen.dart';
 import '../theme/app_assets.dart';
 import '../theme/app_colors.dart';
 import 'common_widgets.dart';
@@ -54,8 +56,10 @@ class RyokouTopBar extends StatelessWidget implements PreferredSizeWidget {
         ],
       ),
       actions: [
+        // Lonceng notifikasi -> halaman Notifikasi
+        const _TombolNotifikasi(),
         Padding(
-          padding: const EdgeInsets.only(right: 16),
+          padding: const EdgeInsets.only(left: 4, right: 16),
           child: GestureDetector(
             // Tap avatar -> buka halaman Setting (kalau belum di sana)
             onTap: sedangDiSetting
@@ -79,6 +83,50 @@ class RyokouTopBar extends StatelessWidget implements PreferredSizeWidget {
           ),
         ),
       ],
+    );
+  }
+}
+
+/// Ikon lonceng + titik merah kalau masih ada notifikasi belum dibaca.
+class _TombolNotifikasi extends StatelessWidget {
+  const _TombolNotifikasi();
+
+  @override
+  Widget build(BuildContext context) {
+    return ValueListenableBuilder<int>(
+      valueListenable: belumDibaca,
+      builder: (context, jumlah, _) {
+        return IconButton(
+          tooltip: tr('Notifikasi'),
+          onPressed: () => Navigator.of(context).push(
+            MaterialPageRoute<void>(builder: (_) => const NotifikasiScreen()),
+          ),
+          icon: Stack(
+            clipBehavior: Clip.none,
+            children: [
+              const Icon(
+                Icons.notifications_none_rounded,
+                size: 26,
+                color: AppColors.profilText,
+              ),
+              if (jumlah > 0)
+                Positioned(
+                  right: 1,
+                  top: 1,
+                  child: Container(
+                    width: 10,
+                    height: 10,
+                    decoration: BoxDecoration(
+                      color: const Color(0xFFE11D48),
+                      shape: BoxShape.circle,
+                      border: Border.all(color: Colors.white, width: 1.5),
+                    ),
+                  ),
+                ),
+            ],
+          ),
+        );
+      },
     );
   }
 }
