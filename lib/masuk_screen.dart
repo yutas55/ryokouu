@@ -82,15 +82,6 @@ class _MasukScreenState extends State<MasukScreen> {
 
   String get namaSapaan => (AuthService.akunAktif?.nama ?? '').split(' ').first;
 
-  void _isiDemo(String email, String sandi) {
-    setState(() {
-      _emailC.text = email;
-      _sandiC.text = sandi;
-      _galat = null;
-    });
-    _form.currentState?.validate();
-  }
-
   @override
   Widget build(BuildContext context) {
     return AuthScaffold(
@@ -175,92 +166,6 @@ class _MasukScreenState extends State<MasukScreen> {
                 loading: _loading,
               ),
             ],
-          ),
-        ),
-        const SizedBox(height: 28),
-        _kartuDemo(),
-      ],
-    );
-  }
-
-  /// Kredensial dummy untuk testing.
-  Widget _kartuDemo() {
-    return Container(
-      padding: const EdgeInsets.all(14),
-      decoration: BoxDecoration(
-        color: AuthColors.infoBox,
-        borderRadius: BorderRadius.circular(16),
-      ),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          const Row(
-            children: [
-              Icon(Icons.science_outlined, size: 18, color: AppColors.primary),
-              SizedBox(width: 8),
-              Text(
-                'Akun demo untuk testing',
-                style: TextStyle(
-                  fontSize: 13.5,
-                  fontWeight: FontWeight.w700,
-                  color: AppColors.primary,
-                ),
-              ),
-            ],
-          ),
-          const SizedBox(height: 10),
-          _barisDemo(
-            judul: 'User (penyewa)',
-            email: AuthService.emailDemo,
-            sandi: AuthService.sandiDemo,
-          ),
-          const SizedBox(height: 10),
-          _barisDemo(
-            judul: 'Pegawai',
-            email: AuthService.emailPegawaiDemo,
-            sandi: AuthService.sandiPegawaiDemo,
-          ),
-        ],
-      ),
-    );
-  }
-
-  Widget _barisDemo({
-    required String judul,
-    required String email,
-    required String sandi,
-  }) {
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        Text(
-          judul,
-          style: const TextStyle(
-            fontSize: 12,
-            fontWeight: FontWeight.w700,
-            color: AppColors.primary,
-          ),
-        ),
-        Text(
-          'Email: $email\nSandi: $sandi',
-          style: const TextStyle(
-            fontSize: 13,
-            height: 1.6,
-            color: AppColors.profilSubtext,
-          ),
-        ),
-        TextButton.icon(
-          onPressed: () => _isiDemo(email, sandi),
-          icon: const Icon(Icons.bolt_rounded, size: 18),
-          label: const Text(
-            'Isi otomatis',
-            style: TextStyle(fontWeight: FontWeight.w700),
-          ),
-          style: TextButton.styleFrom(
-            foregroundColor: AppColors.primary,
-            padding: EdgeInsets.zero,
-            minimumSize: const Size(0, 32),
-            tapTargetSize: MaterialTapTargetSize.shrinkWrap,
           ),
         ),
       ],
