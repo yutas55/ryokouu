@@ -2,6 +2,7 @@ import 'package:flutter/material.dart' hide Text;
 import 'package:flutter/services.dart';
 import 'package:ryokou/bahasa.dart';
 
+import 'data/auth_service.dart';
 import 'data/detail_motor.dart';
 import 'informasi_denda_screen.dart';
 import 'models/motor.dart';
@@ -57,14 +58,29 @@ class _DetailMotorScreenState extends State<DetailMotorScreen> {
   // ---- form Pemesanan ----
   DateTime? _tanggalAmbil;
   int _durasi = 1;
+  final _durasiC = TextEditingController(text: '1');
+  final _durasiF = FocusNode();
   TimeOfDay _jam = const TimeOfDay(hour: 10, minute: 0);
   String _lokasi = lokasiPopuler.first.$2;
   bool _lokasiTerkonfirmasi = false;
   bool _setuju = false;
 
   @override
+  void initState() {
+    super.initState();
+    _durasiF.addListener(() {
+      if (!_durasiF.hasFocus) {
+        final n = int.tryParse(_durasiC.text.trim()) ?? 1;
+        _setDurasi(n);
+      }
+    });
+  }
+
+  @override
   void dispose() {
     _scroll.dispose();
+    _durasiC.dispose();
+    _durasiF.dispose();
     super.dispose();
   }
 
@@ -137,7 +153,70 @@ class _DetailMotorScreenState extends State<DetailMotorScreen> {
     );
   }
 
+  void _setDurasi(int nilai) {
+    final v = nilai.clamp(1, 30);
+    setState(() => _durasi = v);
+    final teks = '$v';
+    if (_durasiC.text != teks) {
+      _durasiC.value = TextEditingValue(
+        text: teks,
+        selection: TextSelection.collapsed(offset: teks.length),
+      );
+    }
+  }
+
+  void _tampilWajibLogin() {
+    showDialog<void>(
+      context: context,
+      builder: (ctx) => AlertDialog(
+        backgroundColor: Colors.white,
+        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(20)),
+        title: const Text(
+          'Login Diperlukan',
+          style: TextStyle(
+            fontSize: 18,
+            fontWeight: FontWeight.w700,
+            color: AppColors.profilText,
+          ),
+        ),
+        content: const Text(
+          'Untuk melakukan penyewaan motor, silakan masuk ke akun kamu terlebih dahulu.',
+          style: TextStyle(fontSize: 14, height: 1.5, color: _teksAbu),
+        ),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.pop(ctx),
+            child: const Text(
+              'Nanti',
+              style: TextStyle(color: _teksAbu, fontWeight: FontWeight.w600),
+            ),
+          ),
+          FilledButton(
+            style: FilledButton.styleFrom(
+              backgroundColor: AppColors.primary,
+              shape: RoundedRectangleBorder(
+                borderRadius: BorderRadius.circular(10),
+              ),
+            ),
+            onPressed: () {
+              Navigator.pop(ctx);
+              Navigator.of(context).pushNamed(AuthRoutes.masuk);
+            },
+            child: const Text(
+              'Masuk',
+              style: TextStyle(fontWeight: FontWeight.w700),
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+
   void _pindahTab(_Tab t) {
+    if (t == _Tab.pemesanan && !AuthService.sudahLogin) {
+      _tampilWajibLogin();
+      return;
+    }
     setState(() => _tab = t);
     if (_scroll.hasClients) _scroll.jumpTo(0);
   }
@@ -267,6 +346,11 @@ class _DetailMotorScreenState extends State<DetailMotorScreen> {
   }
 
   void _lanjutBayar() {
+    if (!AuthService.sudahLogin) {
+      _tampilWajibLogin();
+      return;
+    }
+    _setDurasi(int.tryParse(_durasiC.text.trim()) ?? _durasi);
     if (_tanggalAmbil == null) {
       _pesan('Isi tanggal ambil terlebih dahulu');
       return;
@@ -1542,24 +1626,72 @@ class _DetailMotorScreenState extends State<DetailMotorScreen> {
                           _tombolStepper(
                             Icons.remove_rounded,
                             _durasi > 1,
-                            () => setState(() => _durasi--),
+                            () => _setDurasi(_durasi - 1),
                           ),
-                          SizedBox(
-                            width: 70,
-                            child: Text(
-                              '$_durasi Hari',
-                              textAlign: TextAlign.center,
-                              style: const TextStyle(
-                                fontSize: 16,
-                                fontWeight: FontWeight.w700,
-                                color: AppColors.primary,
+                          GestureDetector(
+                            onTap: () => _durasiF.requestFocus(),
+                            child: SizedBox(
+                              width: 82,
+                              child: Row(
+                                mainAxisAlignment: MainAxisAlignment.center,
+                                children: [
+                                  SizedBox(
+                                    width: 32,
+                                    child: TextField(
+                                      controller: _durasiC,
+                                      focusNode: _durasiF,
+                                      keyboardType: TextInputType.number,
+                                      textInputAction: TextInputAction.done,
+                                      textAlign: TextAlign.center,
+                                      inputFormatters: [
+                                        FilteringTextInputFormatter.digitsOnly,
+                                        LengthLimitingTextInputFormatter(2),
+                                      ],
+                                      style: const TextStyle(
+                                        fontSize: 16,
+                                        fontWeight: FontWeight.w700,
+                                        color: AppColors.primary,
+                                      ),
+                                      decoration: const InputDecoration(
+                                        isDense: true,
+                                        contentPadding: EdgeInsets.zero,
+                                        border: InputBorder.none,
+                                      ),
+                                      onChanged: (v) {
+                                        final n = int.tryParse(v);
+                                        if (n == null) return;
+                                        if (n < 1) {
+                                          _setDurasi(1);
+                                        } else if (n > 30) {
+                                          _setDurasi(30);
+                                        } else {
+                                          setState(() => _durasi = n);
+                                        }
+                                      },
+                                      onSubmitted: (_) {
+                                        final n =
+                                            int.tryParse(_durasiC.text.trim()) ??
+                                            1;
+                                        _setDurasi(n);
+                                      },
+                                    ),
+                                  ),
+                                  const Text(
+                                    'Hari',
+                                    style: TextStyle(
+                                      fontSize: 16,
+                                      fontWeight: FontWeight.w700,
+                                      color: AppColors.primary,
+                                    ),
+                                  ),
+                                ],
                               ),
                             ),
                           ),
                           _tombolStepper(
                             Icons.add_rounded,
                             _durasi < 30,
-                            () => setState(() => _durasi++),
+                            () => _setDurasi(_durasi + 1),
                           ),
                         ],
                       ),

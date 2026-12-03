@@ -15,8 +15,7 @@ class _OpsiStatus {
 
 const _opsiStatus = <_OpsiStatus>[
   _OpsiStatus('Turis / Wisatawan', Icons.explore_outlined),
-  _OpsiStatus('Mahasiswa / Pelajar', Icons.school_outlined),
-  _OpsiStatus('Pekerja / Karyawan', Icons.work_outline_rounded),
+  _OpsiStatus('Mahasiswa', Icons.school_outlined),
   _OpsiStatus('Warga Lokal', Icons.home_outlined),
 ];
 
