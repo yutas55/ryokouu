@@ -1,3 +1,5 @@
+import 'auth_service.dart';
+
 // Contoh Akun
 String namaPengguna = 'Sigma';
 String noHpPengguna = '+62812-3456-7890';
@@ -17,11 +19,21 @@ bool dendaKerusakan = true;
 bool dendaKeluarWilayah = true;
 
 // ---- Dihitung otomatis dari variabel di atas (jangan diubah) ----
-List<String> get daftarDenda => [
-  if (dendaKeterlambatan) 'Denda Keterlambatan',
-  if (dendaKerusakan) 'Denda Kerusakan',
-  if (dendaKeluarWilayah) 'Denda Keluar Wilayah',
-];
+/// True hanya jika sedang login sebagai akun debug (sigma@email.com).
+/// Guest (belum login) dan akun baru yang baru daftar bernilai false.
+bool get adalahAkunDebugSigma =>
+    AuthService.sudahLogin &&
+    (AuthService.akunAktif?.email.trim().toLowerCase() ==
+        AuthService.emailDemo.toLowerCase());
+
+List<String> get daftarDenda {
+  if (!adalahAkunDebugSigma) return const [];
+  return [
+    if (dendaKeterlambatan) 'Denda Keterlambatan',
+    if (dendaKerusakan) 'Denda Kerusakan',
+    if (dendaKeluarWilayah) 'Denda Keluar Wilayah',
+  ];
+}
 
 int get jumlahDenda => daftarDenda.length;
 

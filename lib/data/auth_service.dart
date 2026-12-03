@@ -2,6 +2,8 @@ import 'dart:convert';
 
 import 'package:shared_preferences/shared_preferences.dart';
 
+import '../testing.dart';
+import 'notifikasi.dart';
 import 'status_pengguna.dart';
 
 /// Nama route halaman autentikasi.
@@ -167,6 +169,11 @@ class AuthService {
       await _prefs!.remove(_kEmailAktif);
     }
     _siap = true;
+    RyokouStateController.instance.sinkronkanStatusLogin(
+      sudahLogin: sudahLogin,
+      email: akunAktif?.email,
+    );
+    perbaruiBelumDibaca();
   }
 
   // ---------- Aksi ----------
@@ -223,6 +230,8 @@ class AuthService {
   static Future<void> keluar() async {
     _emailAktif = null;
     await _prefs?.remove(_kEmailAktif);
+    RyokouStateController.instance.sinkronkanStatusLogin(sudahLogin: false);
+    perbaruiBelumDibaca();
   }
 
   /// True kalau [email] sudah dipakai akun LAIN (bukan [emailSendiri]).
@@ -292,6 +301,11 @@ class AuthService {
     _emailAktif = akun.email;
     _terapkan(akun);
     await _prefs?.setString(_kEmailAktif, akun.email);
+    RyokouStateController.instance.sinkronkanStatusLogin(
+      sudahLogin: true,
+      email: akun.email,
+    );
+    perbaruiBelumDibaca();
   }
 
   static void _terapkan(Akun a) {

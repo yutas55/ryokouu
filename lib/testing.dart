@@ -1,42 +1,37 @@
 import 'package:flutter/material.dart';
 
 // =====================================================================
-//  1. KONFIGURASI DEBUG TERPUSAT (UBAH NILAI BOOLEAN DI SINI SAJA)
+//  1. KONFIGURASI DEBUG TERPUSAT (KHUSUS AKUN DEMO: sigma@email.com)
 // =====================================================================
 
 class DebugRyokou {
   DebugRyokou._();
 
-  // ---- Simulasi Status Login & Akun User ----
-  /// Ubah ke `true` untuk simulasi Guest Mode (belum login).
-  /// Jika `true`, Riwayat, Denda, dan Notifikasi otomatis kosong.
-  static bool debugBelumLogin = false;
+  /// Email akun khusus testing yang boleh menampilkan data & notifikasi debug.
+  /// Guest (belum login) dan akun baru yang baru daftar TIDAK akan melihat
+  /// data debug ini (otomatis bersih/kosong).
+  static const String emailAkunDebug = 'sigma@email.com';
 
-  /// Helper kebalikan dari [debugBelumLogin] agar mudah dibaca.
-  static bool get isLoggedIn => !debugBelumLogin;
+  /// Ubah ke `true` hanya jika ingin memaksa simulasi Guest Mode
+  /// meskipun sedang ada akun yang login.
+  static bool debugPaksaGuest = false;
 
-  /// Email user yang sedang diuji (untuk sinkronisasi data per akun).
-  static String debugEmailUserAktif = 'sigma@email.com';
-
-  // ---- Kontrol 4 Jenis Notifikasi (Boolean + Kode Debug Unik) ----
+  // ---- Kontrol 4 Jenis Notifikasi (Khusus Akun Debug sigma@email.com) ----
 
   /// [DBG-NTF-01] Notifikasi 1: Pengingat Sisa Waktu Sewa.
-  /// - Jika [debugSisaJamSewa] <= 1 -> muncul notif "Masa Sewa Tinggal 1 Jam Lagi!"
-  /// - Jika [debugSisaJamSewa] == 4 -> muncul notif "Pengingat Pengembalian Hari Ini" (1x saja)
+  /// - Jika [debugSisaJamSewa] <= 1 -> "Masa Sewa Tinggal 1 Jam Lagi!"
+  /// - Jika [debugSisaJamSewa] == 4 -> "Pengingat Pengembalian Hari Ini" (1x)
   static bool debugNotifSisa1Jam = true;
-  static int debugSisaJamSewa = 1; // ubah ke 4 untuk tes notif pengingat 4 jam
+  static int debugSisaJamSewa = 1;
   static bool debugNotifSisa4JamSudahMuncul = false;
 
   /// [DBG-NTF-02] Notifikasi 2: Penunggu Unit & Masa Sewa Selesai.
-  /// Aktif saat user menandai "beri notifikasi" pada motor yang sedang disewa,
-  /// lalu masa sewa unit tersebut selesai.
   static bool debugNotifUnitTersedia = true;
   static bool debugUnitSelesaiSewa = true;
   static String debugNamaMotorTunggu = 'Honda Beat Street';
   static String debugPlatMotorTunggu = 'N 4821 EC';
 
   /// [DBG-NTF-03] Notifikasi 3: Denda Pegawai <-> User.
-  /// Sinkron dengan 3 jenis denda: keterlambatan, kerusakan, keluarWilayah.
   static bool debugNotifDenda = true;
   static JenisDenda debugJenisDendaAktif = JenisDenda.keterlambatan;
 
@@ -82,7 +77,7 @@ class ItemNotifikasiRyokou {
   final String isi;
   final String waktuLabel;
   final bool dibaca;
-  final String? idReferensi; // mis. idDenda atau plat motor
+  final String? idReferensi;
 
   const ItemNotifikasiRyokou({
     required this.kodeDebug,
@@ -97,7 +92,7 @@ class ItemNotifikasiRyokou {
 }
 
 class DataDenda {
-  final String idDenda; // ID unik yang sama di sisi Pegawai & User
+  final String idDenda;
   final String emailUser;
   final String namaMotor;
   final JenisDenda jenis;
@@ -127,7 +122,7 @@ class DataRiwayatPemesanan {
   final String platNomor;
   final int durasiHari;
   final int totalHarga;
-  final String status; // mis. 'Sewa Selesai', 'Sedang Berjalan'
+  final String status;
   final DateTime tanggal;
 
   const DataRiwayatPemesanan({
@@ -147,7 +142,7 @@ class DataRiwayatPembayaran {
   final String emailUser;
   final bool adalahDenda;
   final JenisDenda? jenisDenda;
-  final String? idDenda; // terhubung dengan DataDenda.idDenda
+  final String? idDenda;
   final String judul;
   final String subjudul;
   final String namaUnit;
@@ -171,23 +166,51 @@ class DataRiwayatPembayaran {
 }
 
 // =====================================================================
-//  3. CONTROLLER TERPUSAT (SINKRONISASI PEGAWAI <-> USER & GUEST MODE)
+//  3. CONTROLLER TERPUSAT (GUEST = KOSONG, BARU DAFTAR = BERSIH,
+//     AKUN SIGMA = DATA & NOTIFIKASI DEBUG AKTIF)
 // =====================================================================
 
 class RyokouStateController extends ChangeNotifier {
   RyokouStateController._();
   static final RyokouStateController instance = RyokouStateController._();
 
-  /// Daftar plat motor yang ditunggu user (fitur "Beri Notifikasi jika tersedia").
-  final Map<String, String> _unitDitunggu = {
-    DebugRyokou.debugPlatMotorTunggu: DebugRyokou.debugNamaMotorTunggu,
+  // Default awal: Guest (belum login).
+  // Panggil `sinkronkanStatusLogin(...)` saat Splash, Masuk, Daftar, dan Keluar.
+  bool _sudahLogin = false;
+  String? _emailLogin;
+
+  bool get sudahLogin => !DebugRyokou.debugPaksaGuest && _sudahLogin;
+
+  String? get emailLogin => sudahLogin ? _emailLogin : null;
+
+  /// True HANYA jika akun yang sedang login adalah `sigma@email.com`.
+  bool get adalahAkunDebug =>
+      sudahLogin &&
+      (_emailLogin ?? '').trim().toLowerCase() ==
+          DebugRyokou.emailAkunDebug.toLowerCase();
+
+  /// Panggil fungsi ini setiap kali status login berubah:
+  /// - Saat init/splash: `sinkronkanStatusLogin(sudahLogin: AuthService.sudahLogin, email: AuthService.akunAktif?.email)`
+  /// - Saat berhasil masuk/daftar: `sinkronkanStatusLogin(sudahLogin: true, email: email)`
+  /// - Saat keluar akun / masuk sebagai tamu: `sinkronkanStatusLogin(sudahLogin: false)`
+  void sinkronkanStatusLogin({required bool sudahLogin, String? email}) {
+    _sudahLogin = sudahLogin;
+    _emailLogin = sudahLogin ? email?.trim().toLowerCase() : null;
+    notifyListeners();
+  }
+
+  /// Daftar plat motor yang ditunggu per akun (email -> {plat: namaMotor}).
+  final Map<String, Map<String, String>> _unitDitungguPerAkun = {
+    DebugRyokou.emailAkunDebug: {
+      DebugRyokou.debugPlatMotorTunggu: DebugRyokou.debugNamaMotorTunggu,
+    },
   };
 
-  /// Data denda tersinkronisasi antara Pegawai dan User lewat [idDenda].
+  /// Data denda awal hanya untuk akun debug `sigma@email.com`.
   final List<DataDenda> _daftarDenda = [
     DataDenda(
       idDenda: 'DND-20241015-001',
-      emailUser: 'sigma@email.com',
+      emailUser: DebugRyokou.emailAkunDebug,
       namaMotor: 'Honda Beat Street',
       jenis: JenisDenda.kerusakan,
       nominal: 150000,
@@ -198,7 +221,7 @@ class RyokouStateController extends ChangeNotifier {
     ),
     DataDenda(
       idDenda: 'DND-20241014-002',
-      emailUser: 'sigma@email.com',
+      emailUser: DebugRyokou.emailAkunDebug,
       namaMotor: 'Honda Beat Street',
       jenis: JenisDenda.keterlambatan,
       nominal: 40000,
@@ -208,10 +231,11 @@ class RyokouStateController extends ChangeNotifier {
     ),
   ];
 
+  /// Data riwayat awal hanya untuk akun debug `sigma@email.com`.
   final List<DataRiwayatPemesanan> _riwayatPemesanan = [
     DataRiwayatPemesanan(
       idPemesanan: 'ORD-20241012-001',
-      emailUser: 'sigma@email.com',
+      emailUser: DebugRyokou.emailAkunDebug,
       namaMotor: 'Honda Beat Street',
       platNomor: 'N 4821 EC',
       durasiHari: 1,
@@ -224,7 +248,7 @@ class RyokouStateController extends ChangeNotifier {
   final List<DataRiwayatPembayaran> _riwayatPembayaran = [
     DataRiwayatPembayaran(
       idPembayaran: 'PAY-20241015-001',
-      emailUser: 'sigma@email.com',
+      emailUser: DebugRyokou.emailAkunDebug,
       adalahDenda: true,
       jenisDenda: JenisDenda.kerusakan,
       idDenda: 'DND-20241015-001',
@@ -237,7 +261,7 @@ class RyokouStateController extends ChangeNotifier {
     ),
     DataRiwayatPembayaran(
       idPembayaran: 'PAY-20241012-001',
-      emailUser: 'sigma@email.com',
+      emailUser: DebugRyokou.emailAkunDebug,
       adalahDenda: false,
       judul: 'Pembayaran Sewa Motor',
       subjudul: 'Honda Beat Street • 1 Hari',
@@ -250,23 +274,26 @@ class RyokouStateController extends ChangeNotifier {
 
   // ---------- Pengingat Unit Tunggu ----------
 
-  bool sedangMenungguUnit(String plat) =>
-      DebugRyokou.isLoggedIn && _unitDitunggu.containsKey(plat);
+  bool sedangMenungguUnit(String plat) {
+    final email = emailLogin;
+    if (email == null) return false;
+    return _unitDitungguPerAkun[email]?.containsKey(plat) ?? false;
+  }
 
   void toggleTungguUnit(String plat, String namaMotor) {
-    if (!DebugRyokou.isLoggedIn) return;
-    if (_unitDitunggu.containsKey(plat)) {
-      _unitDitunggu.remove(plat);
+    final email = emailLogin;
+    if (email == null) return;
+    final peta = _unitDitungguPerAkun.putIfAbsent(email, () => {});
+    if (peta.containsKey(plat)) {
+      peta.remove(plat);
     } else {
-      _unitDitunggu[plat] = namaMotor;
+      peta[plat] = namaMotor;
     }
     notifyListeners();
   }
 
   // ---------- Sinkronisasi Denda Pegawai <-> User ----------
 
-  /// Dipanggil dari sisi Pegawai saat mencatat denda baru untuk user tertentu.
-  /// Otomatis masuk ke daftar denda user dan memicu Notifikasi 3.
   void pegawaiCatatDenda({
     required String idDenda,
     required String emailUser,
@@ -291,11 +318,12 @@ class RyokouStateController extends ChangeNotifier {
     notifyListeners();
   }
 
-  /// Dipanggil saat user membayar denda; status lunas & Riwayat Pembayaran
-  /// otomatis tersinkronisasi lewat [idDenda].
   void userBayarDenda(String idDenda, String metode) {
-    if (!DebugRyokou.isLoggedIn) return;
-    final idx = _daftarDenda.indexWhere((d) => d.idDenda == idDenda);
+    final email = emailLogin;
+    if (email == null) return;
+    final idx = _daftarDenda.indexWhere(
+      (d) => d.idDenda == idDenda && d.emailUser.toLowerCase() == email,
+    );
     if (idx == -1) return;
     final d = _daftarDenda[idx];
     d.lunas = true;
@@ -320,138 +348,118 @@ class RyokouStateController extends ChangeNotifier {
     notifyListeners();
   }
 
-  // ---------- Getter Terfilter Akun & Guest Mode ----------
-
-  String get _emailAktif => DebugRyokou.debugEmailUserAktif.trim().toLowerCase();
+  // ---------- Getter Terfilter Akun (Guest & Akun Baru = Kosong) ----------
 
   List<DataDenda> ambilDendaUser() {
-    if (!DebugRyokou.isLoggedIn) return const [];
+    final email = emailLogin;
+    if (email == null) return const [];
     return _daftarDenda
-        .where((d) => d.emailUser.toLowerCase() == _emailAktif)
+        .where((d) => d.emailUser.toLowerCase() == email)
         .toList();
   }
 
-  /// Bagian Riwayat 1: Riwayat Pemesanan (kosong saat belum login).
   List<DataRiwayatPemesanan> ambilRiwayatPemesanan() {
-    if (!DebugRyokou.isLoggedIn) return const [];
+    final email = emailLogin;
+    if (email == null) return const [];
     return _riwayatPemesanan
-        .where((r) => r.emailUser.toLowerCase() == _emailAktif)
+        .where((r) => r.emailUser.toLowerCase() == email)
         .toList();
   }
 
-  /// Bagian Riwayat 2: Riwayat Pembayaran termasuk denda (kosong saat belum login).
   List<DataRiwayatPembayaran> ambilRiwayatPembayaran() {
-    if (!DebugRyokou.isLoggedIn) return const [];
+    final email = emailLogin;
+    if (email == null) return const [];
     return _riwayatPembayaran
-        .where((r) => r.emailUser.toLowerCase() == _emailAktif)
+        .where((r) => r.emailUser.toLowerCase() == email)
         .toList();
   }
 
-  /// Menghasilkan daftar notifikasi sesuai 4 flag boolean di [DebugRyokou].
-  /// Mengembalikan list kosong jika belum login (Guest Mode).
+  /// Menghasilkan notifikasi:
+  /// - Guest (belum login): selalu [] (kosong).
+  /// - Akun baru daftar: hanya notifikasi denda nyata jika ada (awal = []).
+  /// - Akun `sigma@email.com`: menjalankan 4 skenario boolean debug di [DebugRyokou].
   List<ItemNotifikasiRyokou> ambilNotifikasiUser() {
-    if (!DebugRyokou.isLoggedIn) return const [];
+    final email = emailLogin;
+    if (email == null) return const [];
 
     final hasil = <ItemNotifikasiRyokou>[];
 
-    // 1. Notifikasi 1: Pengingat Sisa Waktu Sewa (1 jam vs 4 jam sekali muncul)
-    if (DebugRyokou.debugNotifSisa1Jam) {
-      if (DebugRyokou.debugSisaJamSewa <= 1) {
-        hasil.add(
-          const ItemNotifikasiRyokou(
-            kodeDebug: 'DBG-NTF-01',
-            jenis: JenisNotifikasiRyokou.sisaWaktuSewa,
-            tag: 'Segera Berakhir',
-            judul: 'Masa Sewa Tinggal 1 Jam Lagi!',
-            isi:
-                'Penyewaan motor Honda Beat Street akan berakhir pada pukul '
-                '14:00 WIB. Harap segera kembalikan ke Lokasi yang sudah dijanjikan.',
-            waktuLabel: '15 menit yang lalu',
-          ),
-        );
-      } else if (DebugRyokou.debugSisaJamSewa == 4 &&
-          !DebugRyokou.debugNotifSisa4JamSudahMuncul) {
-        hasil.add(
-          const ItemNotifikasiRyokou(
-            kodeDebug: 'DBG-NTF-01B',
-            jenis: JenisNotifikasiRyokou.sisaWaktuSewa,
-            tag: 'Info Waktu Sewa',
-            judul: 'Pengingat Pengembalian Hari Ini',
-            isi:
-                'Waktu sewa motor Honda Vario 160 tersisa 4 jam lagi. Pastikan '
-                'bahan bakar saat pengembalian berada pada Bar 3 (Penuh) sesuai '
-                'dengan catatan serah terima awal.',
-            waktuLabel: '09:00 WIB',
-            dibaca: true,
-          ),
-        );
-      }
-    }
-
-    // 2. Notifikasi 2: Penunggu Unit & Masa Sewa Selesai
-    if (DebugRyokou.debugNotifUnitTersedia &&
-        DebugRyokou.debugUnitSelesaiSewa &&
-        _unitDitunggu.isNotEmpty) {
-      for (final entry in _unitDitunggu.entries) {
-        hasil.add(
-          ItemNotifikasiRyokou(
-            kodeDebug: 'DBG-NTF-02',
-            jenis: JenisNotifikasiRyokou.unitTersedia,
-            tag: 'Unit Siap',
-            judul: 'Motor ${entry.value} Siap Digunakan!',
-            isi: 'Unit yang anda beri notifikasi pengingat sudah bisa disewa!',
-            waktuLabel: '2 jam yang lalu',
-            idReferensi: entry.key,
-          ),
-        );
-      }
-    }
-
-    // 3. Notifikasi 3: Denda Pegawai <-> User (sinkron berdasarkan ID Denda)
-    if (DebugRyokou.debugNotifDenda) {
-      final dendaAktif = ambilDendaUser().where((d) => !d.lunas).toList();
-      if (dendaAktif.isNotEmpty) {
-        for (final d in dendaAktif) {
+    // Notifikasi 1, 2, 4 (simulasi debug) hanya untuk akun sigma@email.com
+    if (adalahAkunDebug) {
+      if (DebugRyokou.debugNotifSisa1Jam) {
+        if (DebugRyokou.debugSisaJamSewa <= 1) {
           hasil.add(
-            ItemNotifikasiRyokou(
-              kodeDebug: 'DBG-NTF-03',
-              jenis: JenisNotifikasiRyokou.denda,
-              tag: 'Tagihan Denda',
-              judul: 'Pemberitahuan ${d.jenis.label}',
+            const ItemNotifikasiRyokou(
+              kodeDebug: 'DBG-NTF-01',
+              jenis: JenisNotifikasiRyokou.sisaWaktuSewa,
+              tag: 'Segera Berakhir',
+              judul: 'Masa Sewa Tinggal 1 Jam Lagi!',
               isi:
-                  'Pengembalian unit motor ${d.namaMotor} (${d.idDenda}): '
-                  '${d.keterangan}. Denda terhitung sebesar ${_rupiah(d.nominal)} '
-                  'sesuai dengan ketentuan operasional RYOKOU.',
-              waktuLabel: 'Kemarin, 16:30 WIB',
-              idReferensi: d.idDenda,
+                  'Penyewaan motor Honda Beat Street akan berakhir pada pukul '
+                  '14:00 WIB. Harap segera kembalikan ke Lokasi yang sudah dijanjikan.',
+              waktuLabel: '15 menit yang lalu',
+            ),
+          );
+        } else if (DebugRyokou.debugSisaJamSewa == 4 &&
+            !DebugRyokou.debugNotifSisa4JamSudahMuncul) {
+          hasil.add(
+            const ItemNotifikasiRyokou(
+              kodeDebug: 'DBG-NTF-01B',
+              jenis: JenisNotifikasiRyokou.sisaWaktuSewa,
+              tag: 'Info Waktu Sewa',
+              judul: 'Pengingat Pengembalian Hari Ini',
+              isi:
+                  'Waktu sewa motor Honda Vario 160 tersisa 4 jam lagi. Pastikan '
+                  'bahan bakar saat pengembalian berada pada Bar 3 (Penuh) sesuai '
+                  'dengan catatan serah terima awal.',
+              waktuLabel: '09:00 WIB',
+              dibaca: true,
             ),
           );
         }
-      } else {
-        // Fallback simulasi 3 jenis denda dari flag debugJenisDendaAktif
-        final jenis = DebugRyokou.debugJenisDendaAktif;
-        final nominalSim = switch (jenis) {
-          JenisDenda.keterlambatan => 40000,
-          JenisDenda.kerusakan => 150000,
-          JenisDenda.keluarWilayah => 300000,
-        };
+      }
+
+      if (DebugRyokou.debugNotifUnitTersedia &&
+          DebugRyokou.debugUnitSelesaiSewa) {
+        final tunggu = _unitDitungguPerAkun[email] ?? const {};
+        for (final entry in tunggu.entries) {
+          hasil.add(
+            ItemNotifikasiRyokou(
+              kodeDebug: 'DBG-NTF-02',
+              jenis: JenisNotifikasiRyokou.unitTersedia,
+              tag: 'Unit Siap',
+              judul: 'Motor ${entry.value} Siap Digunakan!',
+              isi: 'Unit yang anda beri notifikasi pengingat sudah bisa disewa!',
+              waktuLabel: '2 jam yang lalu',
+              idReferensi: entry.key,
+            ),
+          );
+        }
+      }
+    }
+
+    // Notifikasi 3: Denda Pegawai <-> User (muncul hanya untuk akun yang kena denda)
+    final dendaAktif = ambilDendaUser().where((d) => !d.lunas).toList();
+    if (adalahAkunDebug ? DebugRyokou.debugNotifDenda : dendaAktif.isNotEmpty) {
+      for (final d in dendaAktif) {
         hasil.add(
           ItemNotifikasiRyokou(
             kodeDebug: 'DBG-NTF-03',
             jenis: JenisNotifikasiRyokou.denda,
             tag: 'Tagihan Denda',
-            judul: 'Pemberitahuan ${jenis.label}',
+            judul: 'Pemberitahuan ${d.jenis.label}',
             isi:
-                'Unit motor Honda Beat Street tercatat terkena ${jenis.label.toLowerCase()}. '
-                'Denda terhitung sebesar ${_rupiah(nominalSim)} sesuai ketentuan operasional RYOKOU.',
+                'Pengembalian unit motor ${d.namaMotor} (${d.idDenda}): '
+                '${d.keterangan}. Denda terhitung sebesar ${_rupiah(d.nominal)} '
+                'sesuai dengan ketentuan operasional RYOKOU.',
             waktuLabel: 'Kemarin, 16:30 WIB',
+            idReferensi: d.idDenda,
           ),
         );
       }
     }
 
-    // 4. Notifikasi 4: Status Pemesanan / Pembayaran
-    if (DebugRyokou.debugNotifTransaksi) {
+    if (adalahAkunDebug && DebugRyokou.debugNotifTransaksi) {
       hasil.add(
         const ItemNotifikasiRyokou(
           kodeDebug: 'DBG-NTF-04',
@@ -470,7 +478,6 @@ class RyokouStateController extends ChangeNotifier {
     return hasil;
   }
 
-  /// Panggil untuk menandai notif 4 jam sudah muncul agar hanya tampil 1x.
   void tandaiNotif4JamSudahMuncul() {
     DebugRyokou.debugNotifSisa4JamSudahMuncul = true;
     notifyListeners();
@@ -478,7 +485,7 @@ class RyokouStateController extends ChangeNotifier {
 }
 
 // =====================================================================
-//  4. KOMPONEN UI (GUEST MODE, NOTIFIKASI, RIWAYAT 2 BAGIAN, DENDA)
+//  4. KOMPONEN UI (GUEST MODE, NOTIFIKASI, RIWAYAT 2 BAGIAN)
 // =====================================================================
 
 class _WarnaRyokou {
@@ -499,7 +506,6 @@ String _rupiah(int nominal) {
   return 'Rp $buf';
 }
 
-/// Empty state rapi saat user belum login (Guest Mode).
 class GuestEmptyState extends StatelessWidget {
   final IconData ikon;
   final String judul;
@@ -567,7 +573,6 @@ class GuestEmptyState extends StatelessWidget {
   }
 }
 
-/// Bagian Daftar Notifikasi (kosong jika belum login).
 class NotifikasiListSection extends StatelessWidget {
   final VoidCallback? onMasuk;
   const NotifikasiListSection({super.key, this.onMasuk});
@@ -577,7 +582,7 @@ class NotifikasiListSection extends StatelessWidget {
     return AnimatedBuilder(
       animation: RyokouStateController.instance,
       builder: (context, _) {
-        if (!DebugRyokou.isLoggedIn) {
+        if (!RyokouStateController.instance.sudahLogin) {
           return GuestEmptyState(
             ikon: Icons.notifications_off_outlined,
             judul: 'Belum Ada Notifikasi',
@@ -591,7 +596,7 @@ class NotifikasiListSection extends StatelessWidget {
           return const GuestEmptyState(
             ikon: Icons.notifications_none_rounded,
             judul: 'Tidak Ada Notifikasi',
-            pesan: 'Semua notifikasi terbaru akan tampil di sini.',
+            pesan: 'Belum ada notifikasi untuk akun ini.',
           );
         }
 
@@ -733,8 +738,6 @@ class _KartuNotifikasi extends StatelessWidget {
   }
 }
 
-/// Bagian Riwayat yang dibatasi hanya 2 bagian:
-/// 1) Riwayat Pemesanan  2) Riwayat Pembayaran (termasuk denda).
 class RiwayatDuaBagianSection extends StatefulWidget {
   final VoidCallback? onMasuk;
   const RiwayatDuaBagianSection({super.key, this.onMasuk});
@@ -751,7 +754,7 @@ class _RiwayatDuaBagianSectionState extends State<RiwayatDuaBagianSection> {
     return AnimatedBuilder(
       animation: RyokouStateController.instance,
       builder: (context, _) {
-        if (!DebugRyokou.isLoggedIn) {
+        if (!RyokouStateController.instance.sudahLogin) {
           return GuestEmptyState(
             ikon: Icons.history_toggle_off_rounded,
             judul: 'Riwayat Kosong',

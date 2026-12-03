@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart' hide Text;
 import 'package:ryokou/bahasa.dart';
 
+import 'data/status_pengguna.dart';
 import 'models/motor.dart';
 import 'theme/app_colors.dart';
 import 'widgets/common_widgets.dart';
@@ -128,6 +129,7 @@ class _RiwayatScreenState extends State<RiwayatScreen> {
   DateTime _hanyaTanggal(DateTime d) => DateTime(d.year, d.month, d.day);
 
   List<_Transaksi> get _hasil {
+    if (!adalahAkunDebugSigma) return const [];
     final list = _dataRiwayat.where((t) {
       final cocokJenis = switch (_jenis) {
         _FilterJenis.semua => true,

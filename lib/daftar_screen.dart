@@ -610,7 +610,7 @@ class _DaftarScreenState extends State<DaftarScreen> {
               const SizedBox(height: 22),
               AuthButton(
                 label: 'Selesaikan Pendaftaran & Mulai Sewa Motor',
-                onPressed: _selesai,
+                onPressed: _setuju ? _selesai : null,
                 loading: _loading,
               ),
             ],

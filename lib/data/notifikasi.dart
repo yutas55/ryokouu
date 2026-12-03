@@ -1,6 +1,8 @@
 import 'package:flutter/foundation.dart';
 
 import '../models/motor.dart';
+import '../testing.dart';
+import 'status_pengguna.dart';
 
 // =====================================================================
 //  DATA TESTING NOTIFIKASI
@@ -121,7 +123,24 @@ final List<Notifikasi> daftarNotifikasi = [
   ),
 ];
 
-int hitungBelumDibaca() => daftarNotifikasi.where((n) => !n.dibaca).length;
+/// Daftar notifikasi aktif:
+/// - Guest (belum login) atau akun baru: selalu kosong [].
+/// - Akun debug (sigma@email.com): mengikuti flag boolean di DebugRyokou.
+List<Notifikasi> get daftarNotifikasiAktif {
+  if (!adalahAkunDebugSigma || DebugRyokou.debugPaksaGuest) return const [];
+  return daftarNotifikasi.where((n) {
+    return switch (n.jenis) {
+      JenisNotifikasi.segeraBerakhir ||
+      JenisNotifikasi.infoWaktuSewa => DebugRyokou.debugNotifSisa1Jam,
+      JenisNotifikasi.unitSiap =>
+        DebugRyokou.debugNotifUnitTersedia && DebugRyokou.debugUnitSelesaiSewa,
+      JenisNotifikasi.tagihanDenda => DebugRyokou.debugNotifDenda,
+    };
+  }).toList();
+}
+
+int hitungBelumDibaca() =>
+    daftarNotifikasiAktif.where((n) => !n.dibaca).length;
 
 /// Jumlah notifikasi belum dibaca (dipantau titik merah di lonceng topbar).
 final ValueNotifier<int> belumDibaca = ValueNotifier<int>(hitungBelumDibaca());

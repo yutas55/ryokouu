@@ -30,7 +30,7 @@ class _ProfilScreenState extends State<ProfilScreen> {
   bool get _login => AuthService.sudahLogin;
   // Tamu (belum login) tidak punya data sewa / denda.
   bool get _punyaDenda => _login && punyaDenda;
-  bool get _sewa => _login && sewaMotor;
+  bool get _sewa => _login && adalahAkunDebugSigma && sewaMotor;
     // Motor yang sedang disewa user (dicocokkan dengan nama/model di dataMotor).
   Motor _motorDisewa() => dataMotor.firstWhere(
     (m) => m.model == motorYangDisewa || m.nama == motorYangDisewa,

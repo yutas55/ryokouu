@@ -392,6 +392,7 @@ class AuthButton extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final aktif = onPressed != null;
     return SizedBox(
       height: 56,
       child: ElevatedButton(
@@ -399,9 +400,13 @@ class AuthButton extends StatelessWidget {
         style: ElevatedButton.styleFrom(
           backgroundColor: AppColors.primary,
           foregroundColor: Colors.white,
-          disabledBackgroundColor: AppColors.primary.withAlpha(150),
-          disabledForegroundColor: Colors.white,
-          elevation: 6,
+          disabledBackgroundColor: loading
+              ? AppColors.primary.withAlpha(150)
+              : AppColors.tombolNonaktif,
+          disabledForegroundColor: loading
+              ? Colors.white
+              : AppColors.tombolNonaktifText,
+          elevation: aktif && !loading ? 6 : 0,
           shadowColor: AppColors.primary.withAlpha(90),
           padding: const EdgeInsets.symmetric(horizontal: 16),
           shape: const StadiumBorder(),

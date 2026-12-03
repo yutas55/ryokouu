@@ -99,7 +99,7 @@ class _NotifikasiScreenState extends State<NotifikasiScreen> {
   bool _sama(DateTime a, DateTime b) =>
       a.year == b.year && a.month == b.month && a.day == b.day;
 
-  List<Notifikasi> get _hasil => daftarNotifikasi
+  List<Notifikasi> get _hasil => daftarNotifikasiAktif
       .where((n) => _tanggal == null || _sama(n.waktu, _tanggal!))
       .toList();
 
@@ -141,8 +141,9 @@ class _NotifikasiScreenState extends State<NotifikasiScreen> {
   }
 
   void _tandaiSemuaDibaca() {
-    final adaBelum = daftarNotifikasi.any((n) => !n.dibaca);
-    for (final n in daftarNotifikasi) {
+    final aktif = daftarNotifikasiAktif;
+    final adaBelum = aktif.any((n) => !n.dibaca);
+    for (final n in aktif) {
       n.dibaca = true;
     }
     perbaruiBelumDibaca();
