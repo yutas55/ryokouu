@@ -201,7 +201,6 @@ class _DaftarScreenState extends State<DaftarScreen> {
     return AuthScaffold(
       key: const ValueKey('daftar-1'),
       title: 'Form Pendaftaran',
-      onBack: _kembali,
       langkah: 1,
       bawah: Column(
         children: [

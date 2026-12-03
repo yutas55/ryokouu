@@ -20,18 +20,24 @@ class _SplashScreenState extends State<SplashScreen> {
   }
 
   /// Splash minimal 2 detik, sambil membaca status login dari perangkat.
-  ///  - sudah login -> Beranda
-  ///  - belum login -> Form Pendaftaran
+  ///  - sudah login sebagai pegawai -> Beranda Pegawai
+  ///  - sudah login sebagai user     -> Beranda
+  ///  - belum login                  -> Form Pendaftaran
   Future<void> _mulai() async {
     await Future.wait([
       AuthService.init(),
       Future<void>.delayed(const Duration(seconds: 2)),
     ]);
     if (!mounted) return;
-    Navigator.pushReplacementNamed(
-      context,
-      AuthService.sudahLogin ? NavTab.beranda.route : AuthRoutes.daftar,
-    );
+    final String tujuan;
+    if (!AuthService.sudahLogin) {
+      tujuan = AuthRoutes.daftar;
+    } else if (AuthService.adalahPegawai) {
+      tujuan = PegawaiRoutes.beranda;
+    } else {
+      tujuan = NavTab.beranda.route;
+    }
+    Navigator.pushReplacementNamed(context, tujuan);
   }
 
   @override

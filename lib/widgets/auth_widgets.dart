@@ -22,7 +22,7 @@ class AuthColors {
 
 class AuthScaffold extends StatelessWidget {
   final String title;
-  final VoidCallback onBack;
+  final VoidCallback? onBack;
 
   /// Jumlah segmen progress yang terisi (1..[totalLangkah]). Null = tanpa progress.
   final int? langkah;
@@ -35,7 +35,7 @@ class AuthScaffold extends StatelessWidget {
   const AuthScaffold({
     super.key,
     required this.title,
-    required this.onBack,
+    this.onBack,
     required this.children,
     this.langkah,
     this.totalLangkah = 3,
@@ -54,18 +54,19 @@ class AuthScaffold extends StatelessWidget {
               child: Stack(
                 alignment: Alignment.center,
                 children: [
-                  Align(
-                    alignment: Alignment.centerLeft,
-                    child: IconButton(
-                      tooltip: tr('Kembali'),
-                      onPressed: onBack,
-                      padding: const EdgeInsets.symmetric(horizontal: 20),
-                      icon: const Icon(
-                        Icons.arrow_back_rounded,
-                        color: AppColors.profilText,
+                  if (onBack != null)
+                    Align(
+                      alignment: Alignment.centerLeft,
+                      child: IconButton(
+                        tooltip: tr('Kembali'),
+                        onPressed: onBack,
+                        padding: const EdgeInsets.symmetric(horizontal: 20),
+                        icon: const Icon(
+                          Icons.arrow_back_rounded,
+                          color: AppColors.profilText,
+                        ),
                       ),
                     ),
-                  ),
                   Text(
                     title,
                     style: const TextStyle(

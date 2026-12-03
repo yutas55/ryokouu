@@ -11,6 +11,28 @@ class AuthRoutes {
   static const lupaSandi = '/lupa-sandi';
 }
 
+/// Nama route halaman PEGAWAI. Semua route berawalan [beranda] ("/pegawai")
+/// hanya bisa dibuka oleh akun berperan [Peran.pegawai]; penjagaannya ada di
+/// main.dart (class RoleGuard).
+class PegawaiRoutes {
+  static const beranda = '/pegawai';
+  static const riwayat = '/pegawai/riwayat';
+  static const denda = '/pegawai/denda';
+}
+
+/// Peran (role) akun. Akun hasil pendaftaran selalu [user];
+/// akun [pegawai] hanya dibuat dari data internal (lihat akun demo di bawah).
+enum Peran {
+  user('Pengguna'),
+  pegawai('Pegawai');
+
+  final String label;
+  const Peran(this.label);
+
+  static Peran dariNama(String? nama) =>
+      Peran.values.firstWhere((p) => p.name == nama, orElse: () => Peran.user);
+}
+
 /// Satu akun pengguna.
 class Akun {
   String nama;
@@ -18,6 +40,7 @@ class Akun {
   String telp; // format "+62812-3456-7890"
   String sandi;
   String status; // kategori penyewa: Turis / Wisatawan, dll.
+  Peran peran; // user (default) atau pegawai
 
   Akun({
     required this.nama,
@@ -25,6 +48,7 @@ class Akun {
     required this.telp,
     required this.sandi,
     required this.status,
+    this.peran = Peran.user,
   });
 
   Map<String, dynamic> toJson() => {
@@ -33,6 +57,7 @@ class Akun {
     'telp': telp,
     'sandi': sandi,
     'status': status,
+    'peran': peran.name,
   };
 
   factory Akun.fromJson(Map<String, dynamic> j) => Akun(
@@ -41,6 +66,7 @@ class Akun {
     telp: j['telp'] as String? ?? '',
     sandi: j['sandi'] as String? ?? '',
     status: j['status'] as String? ?? '',
+    peran: Peran.dariNama(j['peran'] as String?),
   );
 }
 
@@ -54,8 +80,12 @@ class AuthService {
   AuthService._();
 
   // ---- Akun dummy untuk testing login ----
+  // Akun USER (penyewa)
   static const emailDemo = 'sigma@email.com';
   static const sandiDemo = 'sigma123456';
+  // Akun PEGAWAI (bisa membuka halaman /pegawai)
+  static const emailPegawaiDemo = 'pegawai@ryokou.com';
+  static const sandiPegawaiDemo = 'pegawai123';
 
   static const _kEmailAktif = 'ryokou_email_aktif';
   static const _kDaftarAkun = 'ryokou_daftar_akun';
@@ -70,6 +100,11 @@ class AuthService {
   static bool get sudahLogin => _emailAktif != null;
 
   static Akun? get akunAktif => sudahLogin ? _cari(_emailAktif!) : null;
+
+  /// Peran akun yang sedang login (null = belum login / tamu).
+  static Peran? get peranAktif => akunAktif?.peran;
+
+  static bool get adalahPegawai => peranAktif == Peran.pegawai;
 
   // ---------- Validasi (dipakai semua form) ----------
 
@@ -119,19 +154,8 @@ class AuthService {
       }
     }
 
-    // Pertama kali dijalankan: sediakan akun dummy untuk testing.
-    if (_akun.isEmpty) {
-      _akun.add(
-        Akun(
-          nama: 'Sigma',
-          email: emailDemo,
-          telp: '+62812-3456-7890',
-          sandi: sandiDemo,
-          status: 'Turis / Wisatawan',
-        ),
-      );
-      await _simpanDaftar();
-    }
+    // Sediakan akun dummy (user + pegawai) kalau belum ada di perangkat.
+    await _pastikanAkunDemo();
 
     final aktif = _prefs!.getString(_kEmailAktif);
     final akun = aktif == null ? null : _cari(aktif);
@@ -222,6 +246,39 @@ class AuthService {
   }
 
   // ---------- Internal ----------
+
+  static Future<void> _pastikanAkunDemo() async {
+    final demo = <Akun>[
+      Akun(
+        nama: 'Sigma',
+        email: emailDemo,
+        telp: '+62812-3456-7890',
+        sandi: sandiDemo,
+        status: 'Turis / Wisatawan',
+        peran: Peran.user,
+      ),
+      Akun(
+        nama: 'Budi Pegawai',
+        email: emailPegawaiDemo,
+        telp: '+62813-1111-2222',
+        sandi: sandiPegawaiDemo,
+        status: 'Pegawai',
+        peran: Peran.pegawai,
+      ),
+    ];
+    var berubah = false;
+    for (final d in demo) {
+      final ada = _cari(d.email);
+      if (ada == null) {
+        _akun.add(d);
+        berubah = true;
+      } else if (ada.peran != d.peran) {
+        ada.peran = d.peran; // jaga peran akun demo tetap benar
+        berubah = true;
+      }
+    }
+    if (berubah) await _simpanDaftar();
+  }
 
   static Akun? _cari(String email) {
     final e = email.trim().toLowerCase();

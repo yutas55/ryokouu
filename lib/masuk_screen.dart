@@ -33,7 +33,10 @@ class _MasukScreenState extends State<MasukScreen> {
     super.dispose();
   }
 
-  String get _tujuan => widget.kembaliKe ?? NavTab.beranda.route;
+  /// Pegawai selalu masuk ke halaman pegawai; user ke tujuan semula / Beranda.
+  String get _tujuan => AuthService.adalahPegawai
+      ? PegawaiRoutes.beranda
+      : (widget.kembaliKe ?? NavTab.beranda.route);
 
   void _kembali() {
     final nav = Navigator.of(context);
@@ -79,10 +82,10 @@ class _MasukScreenState extends State<MasukScreen> {
 
   String get namaSapaan => (AuthService.akunAktif?.nama ?? '').split(' ').first;
 
-  void _isiDemo() {
+  void _isiDemo(String email, String sandi) {
     setState(() {
-      _emailC.text = AuthService.emailDemo;
-      _sandiC.text = AuthService.sandiDemo;
+      _emailC.text = email;
+      _sandiC.text = sandi;
       _galat = null;
     });
     _form.currentState?.validate();
@@ -206,31 +209,61 @@ class _MasukScreenState extends State<MasukScreen> {
             ],
           ),
           const SizedBox(height: 10),
-          const Text(
-            'Email: ${AuthService.emailDemo}\nSandi: ${AuthService.sandiDemo}',
-            style: TextStyle(
-              fontSize: 13,
-              height: 1.6,
-              color: AppColors.profilSubtext,
-            ),
+          _barisDemo(
+            judul: 'User (penyewa)',
+            email: AuthService.emailDemo,
+            sandi: AuthService.sandiDemo,
           ),
-          const SizedBox(height: 8),
-          TextButton.icon(
-            onPressed: _isiDemo,
-            icon: const Icon(Icons.bolt_rounded, size: 18),
-            label: const Text(
-              'Isi otomatis',
-              style: TextStyle(fontWeight: FontWeight.w700),
-            ),
-            style: TextButton.styleFrom(
-              foregroundColor: AppColors.primary,
-              padding: EdgeInsets.zero,
-              minimumSize: const Size(0, 32),
-              tapTargetSize: MaterialTapTargetSize.shrinkWrap,
-            ),
+          const SizedBox(height: 10),
+          _barisDemo(
+            judul: 'Pegawai',
+            email: AuthService.emailPegawaiDemo,
+            sandi: AuthService.sandiPegawaiDemo,
           ),
         ],
       ),
+    );
+  }
+
+  Widget _barisDemo({
+    required String judul,
+    required String email,
+    required String sandi,
+  }) {
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Text(
+          judul,
+          style: const TextStyle(
+            fontSize: 12,
+            fontWeight: FontWeight.w700,
+            color: AppColors.primary,
+          ),
+        ),
+        Text(
+          'Email: $email\nSandi: $sandi',
+          style: const TextStyle(
+            fontSize: 13,
+            height: 1.6,
+            color: AppColors.profilSubtext,
+          ),
+        ),
+        TextButton.icon(
+          onPressed: () => _isiDemo(email, sandi),
+          icon: const Icon(Icons.bolt_rounded, size: 18),
+          label: const Text(
+            'Isi otomatis',
+            style: TextStyle(fontWeight: FontWeight.w700),
+          ),
+          style: TextButton.styleFrom(
+            foregroundColor: AppColors.primary,
+            padding: EdgeInsets.zero,
+            minimumSize: const Size(0, 32),
+            tapTargetSize: MaterialTapTargetSize.shrinkWrap,
+          ),
+        ),
+      ],
     );
   }
 }
