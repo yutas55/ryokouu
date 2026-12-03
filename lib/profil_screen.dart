@@ -15,6 +15,7 @@ import 'widgets/navbar.dart';
 import 'widgets/topbar.dart';
 import 'models/motor.dart';
 import 'data/auth_service.dart';
+import 'testing.dart';
 
 /// Halaman tab Profil. Isinya berubah otomatis mengikuti variabel di
 /// lib/data/status_pengguna.dart (sewaMotor, dendaKeterlambatan, dll).
@@ -30,12 +31,16 @@ class _ProfilScreenState extends State<ProfilScreen> {
   bool get _login => AuthService.sudahLogin;
   // Tamu (belum login) tidak punya data sewa / denda.
   bool get _punyaDenda => _login && punyaDenda;
-  bool get _sewa => _login && adalahAkunDebugSigma && sewaMotor;
+  bool get _sewa => _login && (RyokouStateController.instance.sedangMenyewa || (adalahAkunDebugSigma && sewaMotor));
     // Motor yang sedang disewa user (dicocokkan dengan nama/model di dataMotor).
-  Motor _motorDisewa() => dataMotor.firstWhere(
-    (m) => m.model == motorYangDisewa || m.nama == motorYangDisewa,
-    orElse: () => dataMotor.first,
-  );
+  Motor _motorDisewa() {
+    final target =
+        RyokouStateController.instance.motorSedangDisewa ?? motorYangDisewa;
+    return dataMotor.firstWhere(
+      (m) => m.model == target || m.nama == target,
+      orElse: () => dataMotor.first,
+    );
+  }
 
   void _buka(BuildContext context, Widget halaman) {
     Navigator.of(context).push(MaterialPageRoute<void>(builder: (_) => halaman));

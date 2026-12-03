@@ -1,7 +1,9 @@
 import 'package:flutter/material.dart' hide Text;
 import 'package:ryokou/bahasa.dart';
 
+import 'data/auth_service.dart';
 import 'data/status_pengguna.dart';
+import 'testing.dart';
 import 'models/motor.dart';
 import 'theme/app_colors.dart';
 import 'widgets/common_widgets.dart';
@@ -129,8 +131,60 @@ class _RiwayatScreenState extends State<RiwayatScreen> {
   DateTime _hanyaTanggal(DateTime d) => DateTime(d.year, d.month, d.day);
 
   List<_Transaksi> get _hasil {
-    if (!adalahAkunDebugSigma) return const [];
-    final list = _dataRiwayat.where((t) {
+    if (!AuthService.sudahLogin) return const [];
+
+    final sumber = <_Transaksi>[
+      if (adalahAkunDebugSigma) ..._dataRiwayat,
+      for (final p in RyokouStateController.instance.ambilRiwayatPemesanan())
+        if (!adalahAkunDebugSigma || p.idPemesanan != 'ORD-20241012-001')
+          _Transaksi(
+            jenis: _Jenis.sewa,
+            label: 'RENTAL\nMOTOR',
+            judul: 'Penyewaan - ${p.namaMotor}',
+            tanggal: p.tanggal,
+            nama: p.namaMotor,
+            nominal: p.totalHarga,
+            keterangan: 'Plat ${p.platNomor} • Durasi: ${p.durasiHari} Hari',
+            status: p.status,
+            gambarModel: dataMotor
+                .firstWhere(
+                  (m) => m.nama == p.namaMotor || m.platNo == p.platNomor,
+                  orElse: () => dataMotor.first,
+                )
+                .model,
+            tombol: 'Lihat Detail Struk',
+            info: [
+              ('Status', p.status),
+              ('Plat Nomor', p.platNomor),
+              ('Durasi', '${p.durasiHari} Hari'),
+            ],
+            rincian: [('Sewa ${p.namaMotor} (${p.durasiHari} Hari)', p.totalHarga)],
+          ),
+      for (final b in RyokouStateController.instance.ambilRiwayatPembayaran())
+        if (!adalahAkunDebugSigma ||
+            (b.idPembayaran != 'PAY-20241015-001' &&
+                b.idPembayaran != 'PAY-20241012-001'))
+          _Transaksi(
+            jenis: _Jenis.denda,
+            label: b.adalahDenda ? 'DENDA\nSEWA' : 'BAYAR\nSEWA',
+            judul: b.adalahDenda ? 'Pembayaran - Denda' : b.judul,
+            tanggal: b.tanggal,
+            nama: b.namaUnit,
+            nominal: b.nominal,
+            keterangan: b.subjudul,
+            status: 'Lunas (${b.metode})',
+            unit: 'Unit: ${b.namaUnit}',
+            tombol: 'Lihat Detail Struk',
+            info: [
+              ('Status', 'Lunas'),
+              ('Metode Pembayaran', b.metode),
+              ('Unit', b.namaUnit),
+            ],
+            rincian: [(b.judul, b.nominal)],
+          ),
+    ];
+
+    final list = sumber.where((t) {
       final cocokJenis = switch (_jenis) {
         _FilterJenis.semua => true,
         _FilterJenis.sewa => t.jenis == _Jenis.sewa,
@@ -141,7 +195,10 @@ class _RiwayatScreenState extends State<RiwayatScreen> {
       return switch (_waktu) {
         _FilterWaktu.semuaWaktu => true,
         _FilterWaktu.bulanIni =>
-          t.tanggal.year == _hariIni.year && t.tanggal.month == _hariIni.month,
+          (t.tanggal.year == _hariIni.year &&
+                  t.tanggal.month == _hariIni.month) ||
+              (t.tanggal.year == DateTime.now().year &&
+                  t.tanggal.month == DateTime.now().month),
         _FilterWaktu.rentang =>
           _rentang == null ||
               (!_hanyaTanggal(t.tanggal).isBefore(_hanyaTanggal(_rentang!.start)) &&

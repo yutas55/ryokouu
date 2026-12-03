@@ -199,6 +199,64 @@ class RyokouStateController extends ChangeNotifier {
     notifyListeners();
   }
 
+  /// Motor yang sedang disewa aktif per akun (email -> modelMotor).
+  final Map<String, String> _motorDisewaPerAkun = {};
+
+  bool get sedangMenyewa {
+    final email = emailLogin;
+    if (email == null) return false;
+    return _motorDisewaPerAkun.containsKey(email);
+  }
+
+  String? get motorSedangDisewa {
+    final email = emailLogin;
+    if (email == null) return null;
+    return _motorDisewaPerAkun[email];
+  }
+
+  /// Catat transaksi sewa motor yang langsung berhasil untuk testing.
+  void catatSewaBerhasil({
+    required String namaMotor,
+    required String modelMotor,
+    required String platNomor,
+    required int durasiHari,
+    required int totalHarga,
+  }) {
+    final email = emailLogin;
+    if (email == null) return;
+    _motorDisewaPerAkun[email] = modelMotor;
+
+    final now = DateTime.now();
+    _riwayatPemesanan.insert(
+      0,
+      DataRiwayatPemesanan(
+        idPemesanan: 'ORD-${now.millisecondsSinceEpoch}',
+        emailUser: email,
+        namaMotor: namaMotor,
+        platNomor: platNomor,
+        durasiHari: durasiHari,
+        totalHarga: totalHarga,
+        status: 'Sedang Berjalan',
+        tanggal: now,
+      ),
+    );
+    _riwayatPembayaran.insert(
+      0,
+      DataRiwayatPembayaran(
+        idPembayaran: 'PAY-${now.millisecondsSinceEpoch}',
+        emailUser: email,
+        adalahDenda: false,
+        judul: 'Pembayaran Sewa Motor',
+        subjudul: '$namaMotor • $durasiHari Hari',
+        namaUnit: namaMotor,
+        metode: 'TRANSFER',
+        nominal: totalHarga,
+        tanggal: now,
+      ),
+    );
+    notifyListeners();
+  }
+
   /// Daftar plat motor yang ditunggu per akun (email -> {plat: namaMotor}).
   final Map<String, Map<String, String>> _unitDitungguPerAkun = {
     DebugRyokou.emailAkunDebug: {

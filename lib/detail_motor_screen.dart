@@ -4,6 +4,8 @@ import 'package:ryokou/bahasa.dart';
 
 import 'data/auth_service.dart';
 import 'data/detail_motor.dart';
+import 'data/status_pengguna.dart';
+import 'testing.dart';
 import 'informasi_denda_screen.dart';
 import 'models/motor.dart';
 import 'theme/app_assets.dart';
@@ -477,8 +479,21 @@ class _DetailMotorScreenState extends State<DetailMotorScreen> {
                     ),
                   ),
                   onPressed: () {
+                    sewaMotor = true;
+                    motorYangDisewa = _m.model;
+                    RyokouStateController.instance.catatSewaBerhasil(
+                      namaMotor: _m.nama,
+                      modelMotor: _m.model,
+                      platNomor: _m.platNo,
+                      durasiHari: _durasi,
+                      totalHarga: total,
+                    );
                     Navigator.pop(ctx);
-                    _pesan('Halaman pembayaran belum tersedia');
+                    _pesan('Pembayaran berhasil! ${_m.nama} sedang disewa.');
+                    Navigator.of(context).pushNamedAndRemoveUntil(
+                      NavTab.profil.route,
+                      (_) => false,
+                    );
                   },
                   child: const Text(
                     'Lanjutkan Pembayaran',
