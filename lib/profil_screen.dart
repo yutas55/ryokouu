@@ -14,6 +14,7 @@ import 'theme/app_colors.dart';
 import 'widgets/navbar.dart';
 import 'widgets/topbar.dart';
 import 'models/motor.dart';
+import 'data/auth_service.dart';
 
 /// Halaman tab Profil. Isinya berubah otomatis mengikuti variabel di
 /// lib/data/status_pengguna.dart (sewaMotor, dendaKeterlambatan, dll).
@@ -26,6 +27,10 @@ class ProfilScreen extends StatefulWidget {
 
 class _ProfilScreenState extends State<ProfilScreen> {
   static const _versiApp = '2.4.1';
+  bool get _login => AuthService.sudahLogin;
+  // Tamu (belum login) tidak punya data sewa / denda.
+  bool get _punyaDenda => _login && punyaDenda;
+  bool get _sewa => _login && sewaMotor;
     // Motor yang sedang disewa user (dicocokkan dengan nama/model di dataMotor).
   Motor _motorDisewa() => dataMotor.firstWhere(
     (m) => m.model == motorYangDisewa || m.nama == motorYangDisewa,
@@ -39,12 +44,20 @@ class _ProfilScreenState extends State<ProfilScreen> {
   // Icon ubah profil -> form data diri. Setelah kembali, kartu profil
   // dimuat ulang supaya nama/nomor yang baru langsung tampil.
   void _bukaEditProfil(BuildContext context) {
-    Navigator.of(context)
-        .push(MaterialPageRoute<void>(builder: (_) => const ProfileScreen()))
-        .then((_) {
-          if (mounted) setState(() {});
-        });
+  // Belum login -> arahkan ke halaman Masuk (setelah masuk, kembali ke Profil).
+  if (!_login) {
+    Navigator.of(context).pushNamed(
+      AuthRoutes.masuk,
+      arguments: NavTab.profil.route,
+    );
+    return;
   }
+  Navigator.of(context)
+      .push(MaterialPageRoute<void>(builder: (_) => const ProfileScreen()))
+      .then((_) {
+        if (mounted) setState(() {});
+      });
+}
 
   Future<void> _konfirmasiKeluar(BuildContext context) async {
     final keluar = await showDialog<bool>(
@@ -68,9 +81,14 @@ class _ProfilScreenState extends State<ProfilScreen> {
       ),
     );
     if (keluar == true && context.mounted) {
-      // Kembali ke splash (route '/')
-      Navigator.of(context).pushNamedAndRemoveUntil('/', (route) => false);
-    }
+      await AuthService.keluar();
+      if (!context.mounted) return;
+      // Status login dihapus -> kembali ke Form Pendaftaran
+      Navigator.of(context).pushNamedAndRemoveUntil(
+        AuthRoutes.daftar,
+        (route) => false,
+      );
+}
   }
 
   // ---------- Halaman ----------
@@ -236,6 +254,7 @@ class _ProfilScreenState extends State<ProfilScreen> {
   // ---------- Kartu profil ----------
 
   Widget _kartuProfil(BuildContext context) {
+    if (!_login) return _kartuTamu(context);
     return _kartu(
       padding: const EdgeInsets.all(16),
       child: Column(
@@ -265,6 +284,29 @@ class _ProfilScreenState extends State<ProfilScreen> {
                         color: AppColors.profilSubtext,
                       ),
                     ),
+                    const SizedBox(height: 2),
+                    Text(
+                      emailPengguna,
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      style: const TextStyle(fontSize: 12.5, color: AppColors.profilSubtext),
+                    ),
+                    const SizedBox(height: 2),
+                    Row(
+                      children: [
+                        const Icon(Icons.lock_outline_rounded, size: 12, color: AppColors.profilSubtext),
+                        const SizedBox(width: 4),
+                        Text(
+                          '•' * kataSandiPengguna.length.clamp(0, 12),
+                          style: const TextStyle(
+                            fontSize: 12.5,
+                            letterSpacing: 1,
+                            color: AppColors.profilSubtext,
+                          ),
+                        ),
+                      ],
+                    ),
+                    const SizedBox(height: 6),
                     const SizedBox(height: 6),
                     _badgeTerverifikasi(),
                   ],
@@ -305,6 +347,108 @@ class _ProfilScreenState extends State<ProfilScreen> {
       ),
     );
   }
+
+/// Kartu profil saat belum login: pesan + tombol Masuk / Daftar.
+Widget _kartuTamu(BuildContext context) {
+  return _kartu(
+    padding: const EdgeInsets.all(16),
+    child: Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        Row(
+          children: [
+            _avatar(),
+            const SizedBox(width: 14),
+            const Expanded(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(
+                    'Anda belum login',
+                    style: TextStyle(
+                      fontSize: 17,
+                      fontWeight: FontWeight.w600,
+                      color: AppColors.profilText,
+                    ),
+                  ),
+                  SizedBox(height: 4),
+                  Text(
+                    'Masuk atau daftar untuk menyewa motor dan melihat riwayat.',
+                    style: TextStyle(
+                      fontSize: 12.5,
+                      height: 1.35,
+                      color: AppColors.profilSubtext,
+                    ),
+                  ),
+                ],
+              ),
+            ),
+            // Ikon ubah profil: belum login -> diarahkan ke Masuk
+            Material(
+              color: AppColors.tuneBg,
+              shape: const CircleBorder(),
+              child: InkWell(
+                customBorder: const CircleBorder(),
+                onTap: () => _bukaEditProfil(context),
+                child: const Padding(
+                  padding: EdgeInsets.all(12),
+                  child: Icon(
+                    Icons.tune_rounded,
+                    size: 22,
+                    color: AppColors.profilSubtext,
+                  ),
+                ),
+              ),
+            ),
+          ],
+        ),
+        const SizedBox(height: 16),
+        Row(
+          children: [
+            Expanded(
+              child: FilledButton(
+                onPressed: () => Navigator.of(context).pushNamed(
+                  AuthRoutes.masuk,
+                  arguments: NavTab.profil.route,
+                ),
+                style: FilledButton.styleFrom(
+                  backgroundColor: AppColors.primary,
+                  padding: const EdgeInsets.symmetric(vertical: 14),
+                  shape: RoundedRectangleBorder(
+                    borderRadius: BorderRadius.circular(12),
+                  ),
+                ),
+                child: const Text(
+                  'Masuk',
+                  style: TextStyle(fontWeight: FontWeight.w700),
+                ),
+              ),
+            ),
+            const SizedBox(width: 12),
+            Expanded(
+              child: OutlinedButton(
+                onPressed: () =>
+                    Navigator.of(context).pushNamed(AuthRoutes.daftar),
+                style: OutlinedButton.styleFrom(
+                  foregroundColor: AppColors.primary,
+                  side: const BorderSide(color: AppColors.primary),
+                  padding: const EdgeInsets.symmetric(vertical: 14),
+                  shape: RoundedRectangleBorder(
+                    borderRadius: BorderRadius.circular(12),
+                  ),
+                ),
+                child: const Text(
+                  'Daftar',
+                  style: TextStyle(fontWeight: FontWeight.w700),
+                ),
+              ),
+            ),
+          ],
+        ),
+      ],
+    ),
+  );
+}
 
   Widget _avatar() {
     return Container(
@@ -355,7 +499,7 @@ class _ProfilScreenState extends State<ProfilScreen> {
   /// Kotak kiri: abu-abu "Belum Menyewa Motor" atau hijau "Sedang Menyewa ..."
   /// (mengikuti variabel sewaMotor).
   Widget _tileStatusSewa() {
-    final menyewa = sewaMotor;
+    final menyewa = _sewa;
     final warnaTeks = menyewa ? Colors.white : AppColors.profilText;
 
     return Container(
@@ -427,11 +571,11 @@ class _ProfilScreenState extends State<ProfilScreen> {
     final Color warna;
     final VoidCallback onTap;
 
-    if (punyaDenda) {
+    if (_punyaDenda) {
       teks = 'Anda Memiliki\nDenda';
       warna = AppColors.statusDisewa;
       onTap = () => _buka(context, const DetailDendaScreen());
-    } else if (sewaMotor) {
+    } else if (_sewa) {
       teks = 'Lihat Detail\nPenyewaan';
       warna = AppColors.primary;
       onTap = () => bukaDetailMotor(
@@ -535,7 +679,7 @@ class _ProfilScreenState extends State<ProfilScreen> {
           _baris(
             iconWidget: _iconDetailDenda(),
             judul: 'Detail Denda',
-            subjudul: punyaDenda
+            subjudul: _punyaDenda
                 ? 'Memiliki $jumlahDenda Denda'
                 : 'Tidak Memiliki',
             onTap: () => _buka(context, const DetailDendaScreen()),
@@ -550,7 +694,7 @@ class _ProfilScreenState extends State<ProfilScreen> {
       ),
     );
 
-    if (!punyaDenda) return kartu;
+    if (_punyaDenda) return kartu;
 
     // Tanda seru merah di pojok kanan atas kartu (hanya kalau ada denda)
     return Stack(
@@ -579,6 +723,7 @@ class _ProfilScreenState extends State<ProfilScreen> {
           'RYOKOU Rental Motor v$_versiApp',
           style: TextStyle(fontSize: 12, color: AppColors.profilSubtext),
         ),
+          if (_login) ...[
         const SizedBox(height: 4),
         TextButton(
           onPressed: () => _konfirmasiKeluar(context),
@@ -591,6 +736,7 @@ class _ProfilScreenState extends State<ProfilScreen> {
             ),
           ),
         ),
+      ],
       ],
     );
   }

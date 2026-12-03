@@ -2,6 +2,10 @@ import 'package:flutter/material.dart' hide Text;
 import 'package:ryokou/bahasa.dart';
 
 import 'beranda_screen.dart';
+import 'daftar_screen.dart';
+import 'data/auth_service.dart';
+import 'lupa_sandi_screen.dart';
+import 'masuk_screen.dart';
 import 'produk_screen.dart';
 import 'profil_screen.dart';
 import 'splash_screen.dart';
@@ -30,7 +34,6 @@ class _RyokouAppState extends State<RyokouApp> {
     super.dispose();
   }
 
-  
   void _bahasaBerubah() {
     if (mounted) bangunUlangSemua(context);
   }
@@ -52,6 +55,12 @@ class _RyokouAppState extends State<RyokouApp> {
           page = const ProdukScreen();
         } else if (settings.name == NavTab.profil.route) {
           page = const ProfilScreen();
+        } else if (settings.name == AuthRoutes.daftar) {
+          page = const DaftarScreen();
+        } else if (settings.name == AuthRoutes.masuk) {
+          page = MasukScreen(kembaliKe: settings.arguments as String?);
+        } else if (settings.name == AuthRoutes.lupaSandi) {
+          page = LupaSandiScreen(kembaliKe: settings.arguments as String?);
         } else {
           page = const BerandaScreen();
         }

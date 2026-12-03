@@ -1,71 +1,11 @@
-import 'dart:math' as math;
-
 import 'package:flutter/material.dart' hide Text;
-import 'package:flutter/services.dart';
 import 'package:ryokou/bahasa.dart';
 
+import 'data/auth_service.dart';
 import 'data/status_pengguna.dart';
 import 'theme/app_colors.dart';
+import 'utils/telepon.dart';
 import 'widgets/topbar.dart';
-
-// ---------- Format nomor telepon ----------
-
-/// "8123456789" -> "812-3456-789" (pola 3-4-sisanya)
-String _formatTelp(String digit) {
-  final b = StringBuffer();
-  for (var i = 0; i < digit.length; i++) {
-    if (i == 3 || i == 7) b.write('-');
-    b.write(digit[i]);
-  }
-  return b.toString();
-}
-
-/// Ambil bagian nomor setelah +62 / 62 / 0 dari data akun, lalu format.
-/// "+62812-3456-7890" -> "812-3456-7890"
-String _telpDariAkun(String nomor) {
-  var d = nomor.replaceAll(RegExp(r'\D'), '');
-  if (d.startsWith('62')) {
-    d = d.substring(2);
-  } else if (d.startsWith('0')) {
-    d = d.substring(1);
-  }
-  if (d.length > 12) d = d.substring(0, 12);
-  return _formatTelp(d);
-}
-
-/// Otomatis menambah tanda "-" saat mengetik nomor telepon.
-class _FormatTelepon extends TextInputFormatter {
-  @override
-  TextEditingValue formatEditUpdate(
-    TextEditingValue lama,
-    TextEditingValue baru,
-  ) {
-    var d = baru.text.replaceAll(RegExp(r'\D'), '');
-    if (d.length > 12) d = d.substring(0, 12);
-    final teks = _formatTelp(d);
-
-    // Jaga posisi kursor: hitung jumlah digit sebelum kursor.
-    final akhir = baru.selection.end < 0
-        ? baru.text.length
-        : math.min(baru.selection.end, baru.text.length);
-    final digitSebelumKursor = math.min(
-      baru.text.substring(0, akhir).replaceAll(RegExp(r'\D'), '').length,
-      d.length,
-    );
-
-    var pos = 0;
-    var hitung = 0;
-    while (pos < teks.length && hitung < digitSebelumKursor) {
-      if (teks[pos] != '-') hitung++;
-      pos++;
-    }
-
-    return TextEditingValue(
-      text: teks,
-      selection: TextSelection.collapsed(offset: pos),
-    );
-  }
-}
 
 /// Halaman form data diri. Dibuka dari icon di halaman Profil.
 class ProfileScreen extends StatefulWidget {
@@ -98,7 +38,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
   // Icon pensil dipakai untuk membuka kuncinya (mengubah).
   late final bool _namaAdaData = namaPengguna.trim().isNotEmpty;
   late final bool _emailAdaData = emailPengguna.trim().isNotEmpty;
-  late final bool _telpAdaData = _telpDariAkun(noHpPengguna).isNotEmpty;
+  late final bool _telpAdaData = telpDariAkun(noHpPengguna).isNotEmpty;
   late final bool _sandiAdaData = kataSandiPengguna.isNotEmpty;
 
   bool _namaEdit = false;
@@ -114,7 +54,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
     super.initState();
     _namaC.text = namaPengguna;
     _emailC.text = emailPengguna;
-    _telpC.text = _telpDariAkun(noHpPengguna);
+    _telpC.text = telpDariAkun(noHpPengguna);
     _sandiC.text = kataSandiPengguna;
   }
 
@@ -189,28 +129,40 @@ class _ProfileScreenState extends State<ProfileScreen> {
     setEdit: (v) => _sandiEdit = v,
   );
 
-  void _simpan() {
-    if (!_formKey.currentState!.validate()) return;
+  Future<void> _simpan() async {
+  if (!_formKey.currentState!.validate()) return;
 
-    if (!_setuju) {
-      ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(content: Text('Centang pernyataan terlebih dahulu')),
-      );
-      return;
-    }
-
-    // Perbarui data akun, supaya halaman Profil ikut menampilkan data baru.
-    namaPengguna = _namaC.text.trim();
-    emailPengguna = _emailC.text.trim();
-    noHpPengguna = '+62${_telpC.text.trim()}';
-    kataSandiPengguna = _sandiC.text;
-
-    // TODO: kirim/simpan data ke server atau database di sini.
+  if (!_setuju) {
     ScaffoldMessenger.of(context).showSnackBar(
-      const SnackBar(content: Text('Data diri berhasil disimpan')),
+      const SnackBar(content: Text('Centang pernyataan terlebih dahulu')),
     );
-    Navigator.of(context).maybePop();
+    return;
   }
+
+  final emailBaru = _emailC.text.trim();
+  if (AuthService.emailDipakaiAkunLain(emailBaru, emailPengguna)) {
+    ScaffoldMessenger.of(context).showSnackBar(
+      const SnackBar(content: Text('Email sudah dipakai akun lain')),
+    );
+    return;
+  }
+
+  // Perbarui data akun, supaya halaman Profil ikut menampilkan data baru.
+  final emailLama = emailPengguna;
+  namaPengguna = _namaC.text.trim();
+  emailPengguna = emailBaru;
+  noHpPengguna = '+62${_telpC.text.trim()}';
+  kataSandiPengguna = _sandiC.text;
+
+  // Simpan permanen di perangkat.
+  await AuthService.perbaruiProfil(emailLama);
+  if (!mounted) return;
+
+  ScaffoldMessenger.of(context).showSnackBar(
+    const SnackBar(content: Text('Data diri berhasil disimpan')),
+  );
+  Navigator.of(context).maybePop();
+}
 
   // ---------- Halaman ----------
 
@@ -318,7 +270,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
                   readOnly: _telpAdaData && !_telpEdit,
                   keyboardType: TextInputType.phone,
                   textInputAction: TextInputAction.next,
-                  inputFormatters: [_FormatTelepon()],
+                  inputFormatters: [FormatTelepon()],
                   style: _teksInput,
                   decoration: _dekorasi(
                     hint: '812-3456-7890',
@@ -396,8 +348,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
                       ],
                     ),
                   ),
-                  validator: (v) =>
-                      (v == null || v.length < 8) ? 'Minimal 8 karakter' : null,
+                  validator: AuthService.validasiSandi,
                 ),
                 const SizedBox(height: 24),
 
