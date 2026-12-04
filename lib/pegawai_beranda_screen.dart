@@ -2,6 +2,7 @@ import 'package:flutter/material.dart' hide Text;
 import 'package:ryokou/bahasa.dart';
 
 import 'models/motor.dart';
+import 'pegawai_cek_unit_screen.dart';
 import 'theme/pegawai_colors.dart';
 import 'widgets/pegawai_widgets.dart';
 
@@ -43,8 +44,6 @@ class _PegawaiBerandaScreenState extends State<PegawaiBerandaScreen> {
       body: ListView(
         padding: const EdgeInsets.all(14),
         children: [
-          _summary(),
-          const SizedBox(height: 12),
           Row(children: [
             Expanded(
                 child: _stat('Tersedia', '${_hitung(StatusMotor.tersedia)}',
@@ -97,60 +96,6 @@ class _PegawaiBerandaScreenState extends State<PegawaiBerandaScreen> {
           ),
           const SizedBox(height: 10),
           ...units.map(_unitCard),
-        ],
-      ),
-    );
-  }
-
-  Widget _summary() {
-    final total = dataMotor.length;
-    final siap = total - _hitung(StatusMotor.perbaikan);
-    final persen = total == 0 ? 0.0 : siap / total;
-    return PegawaiCard(
-      child: Row(
-        children: [
-          Expanded(
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                const Text('Ringkasan Armada Hari Ini',
-                    style: TextStyle(fontSize: 11, color: PegawaiColors.textMuted)),
-                const SizedBox(height: 4),
-                Row(
-                  crossAxisAlignment: CrossAxisAlignment.end,
-                  children: [
-                    Text('$total',
-                        style: const TextStyle(fontSize: 28, fontWeight: FontWeight.w800)),
-                    const SizedBox(width: 6),
-                    const Padding(
-                      padding: EdgeInsets.only(bottom: 5),
-                      child: Text('Total Unit Motor',
-                          style: TextStyle(fontSize: 11, color: PegawaiColors.textMuted)),
-                    ),
-                  ],
-                ),
-              ],
-            ),
-          ),
-          SizedBox(
-            width: 44,
-            height: 44,
-            child: Stack(
-              alignment: Alignment.center,
-              children: [
-                SizedBox.expand(
-                  child: CircularProgressIndicator(
-                    value: persen,
-                    strokeWidth: 4,
-                    backgroundColor: PegawaiColors.field,
-                    color: PegawaiColors.primary,
-                  ),
-                ),
-                Text('${(persen * 100).round()}%',
-                    style: const TextStyle(fontSize: 10, fontWeight: FontWeight.w700)),
-              ],
-            ),
-          ),
         ],
       ),
     );
@@ -231,7 +176,15 @@ class _PegawaiBerandaScreenState extends State<PegawaiBerandaScreen> {
             ],
           ),
           const SizedBox(height: 12),
-          PrimaryButton(label: 'Cek Unit', icon: Icons.fact_check_outlined, onPressed: () {}),
+          PrimaryButton(
+            label: 'Cek Unit',
+            icon: Icons.fact_check_outlined,
+            onPressed: () => Navigator.of(context).push(
+              MaterialPageRoute<void>(
+                builder: (_) => PegawaiCekUnitScreen(motor: u),
+              ),
+            ),
+          ),
         ],
       ),
     );

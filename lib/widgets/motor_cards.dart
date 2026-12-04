@@ -108,14 +108,28 @@ class MotorListCard extends StatelessWidget {
                   const SizedBox(height: 4),
                   SpecRow(motor: motor),
                   const SizedBox(height: 8),
-                  _Harga(harga: motor.hargaSewaPerHari, ukuran: 16),
-                  const SizedBox(height: 10),
-                  Align(
-                    alignment: Alignment.centerRight,
-                    child: MotorButton(
-                      status: motor.status,
-                      onPressed: () => bukaDetailMotor(context, motor),
+                  const Text(
+                    'HARGA SEWA',
+                    style: TextStyle(
+                      fontSize: 10,
+                      letterSpacing: 0.5,
+                      color: AppColors.textFaint,
                     ),
+                  ),
+                  const SizedBox(height: 2),
+                  Row(
+                    children: [
+                      Expanded(
+                        child: _Harga(harga: motor.hargaSewaPerHari, ukuran: 16),
+                      ),
+                      const SizedBox(width: 8),
+                      MotorButton(
+                        status: motor.status,
+                        label: 'Lihat Unit',
+                        color: AppColors.primary,
+                        onPressed: () => bukaDetailMotor(context, motor),
+                      ),
+                    ],
                   ),
                 ],
               ),

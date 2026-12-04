@@ -556,55 +556,7 @@ class _DaftarScreenState extends State<DaftarScreen> {
                   ],
                 ),
               ),
-              const SizedBox(height: 14),
-              Container(
-                padding: const EdgeInsets.all(14),
-                decoration: _kartuPutih(),
-                child: const Row(
-                  children: [
-                    DecoratedBox(
-                      decoration: BoxDecoration(
-                        color: AppColors.primary,
-                        borderRadius: BorderRadius.all(Radius.circular(12)),
-                      ),
-                      child: SizedBox(
-                        width: 54,
-                        height: 54,
-                        child: Icon(
-                          Icons.two_wheeler_rounded,
-                          size: 28,
-                          color: Colors.white,
-                        ),
-                      ),
-                    ),
-                    SizedBox(width: 14),
-                    Expanded(
-                      child: Column(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        children: [
-                          Text(
-                            'Jelajahi Malang & Batu Makin Praktis',
-                            style: TextStyle(
-                              fontSize: 14.5,
-                              fontWeight: FontWeight.w700,
-                              color: AppColors.profilText,
-                            ),
-                          ),
-                          SizedBox(height: 2),
-                          Text(
-                            'Helm SNI, jas hujan, & holder HP sudah termasuk',
-                            style: TextStyle(
-                              fontSize: 14,
-                              height: 1.35,
-                              color: AppColors.profilSubtext,
-                            ),
-                          ),
-                        ],
-                      ),
-                    ),
-                  ],
-                ),
-              ),
+
               const SizedBox(height: 14),
               _kartuSetuju(),
               const SizedBox(height: 22),

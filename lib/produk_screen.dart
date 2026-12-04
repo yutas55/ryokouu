@@ -17,11 +17,35 @@ class ProdukScreen extends StatefulWidget {
 }
 
 class _ProdukScreenState extends State<ProdukScreen> {
+  static const _opsiMerek = ['Vario', 'Beat', 'Scoopy', 'CRF'];
+
+  final _cariC = TextEditingController();
+
   // null = tampilkan semua motor
   StatusMotor? _filter;
+  String _query = '';
+  String? _merekTerpilih; // 'Vario', 'Beat', 'Scoopy', 'CRF', atau null
+
+  @override
+  void dispose() {
+    _cariC.dispose();
+    super.dispose();
+  }
 
   int _hitung(StatusMotor status) =>
-      dataMotor.where((m) => m.status == status).length;
+      _cocokPencarian(dataMotor).where((m) => m.status == status).length;
+
+  Iterable<Motor> _cocokPencarian(Iterable<Motor> sumber) {
+    final q = _query.trim().toLowerCase();
+    final merek = _merekTerpilih?.toLowerCase();
+
+    return sumber.where((m) {
+      final namaLengkap = '${m.merek} ${m.model} ${m.platNo}'.toLowerCase();
+      final cocokQuery = q.isEmpty || namaLengkap.contains(q);
+      final cocokMerek = merek == null || namaLengkap.contains(merek);
+      return cocokQuery && cocokMerek;
+    });
+  }
 
   // Klik chip = tampilkan motor dengan status itu saja.
   // Klik chip yang sama lagi = kembali menampilkan semua.
@@ -30,21 +54,40 @@ class _ProdukScreenState extends State<ProdukScreen> {
     setState(() => _filter = _filter == status ? null : status);
   }
 
+  void _resetPencarian() {
+    HapticFeedback.selectionClick();
+    _cariC.clear();
+    setState(() {
+      _query = '';
+      _merekTerpilih = null;
+      _filter = null;
+    });
+  }
+
   @override
   Widget build(BuildContext context) {
-    final daftar = _filter == null
-        ? dataMotor
-        : dataMotor.where((m) => m.status == _filter).toList();
+    final hasilCari = _cocokPencarian(dataMotor);
+    final daftar = (_filter == null
+            ? hasilCari
+            : hasilCari.where((m) => m.status == _filter))
+        .toList();
 
     return Scaffold(
+      backgroundColor: AppColors.pageBg,
       appBar: const RyokouTopBar(title: 'KATALOG PRODUK'),
       bottomNavigationBar: const RyokouNavBar(current: NavTab.produk),
       body: Column(
         children: [
+          // Search Bar + Dropdown Merek (paling atas di bawah TopBar)
+          Padding(
+            padding: const EdgeInsets.fromLTRB(16, 14, 16, 4),
+            child: _searchBar(),
+          ),
+
           // Chip filter (bisa digeser ke samping kalau layarnya sempit)
           SingleChildScrollView(
             scrollDirection: Axis.horizontal,
-            padding: const EdgeInsets.fromLTRB(12, 12, 12, 0),
+            padding: const EdgeInsets.fromLTRB(12, 10, 12, 0),
             child: Row(
               children: [
                 for (final status in StatusMotor.values)
@@ -61,15 +104,21 @@ class _ProdukScreenState extends State<ProdukScreen> {
             ),
           ),
 
-          // Daftar motor (berganti dengan efek fade saat filter berubah)
+          // Daftar motor (berganti dengan efek fade saat filter / pencarian berubah)
           Expanded(
             child: AnimatedSwitcher(
-              duration: const Duration(milliseconds: 250),
+              duration: const Duration(milliseconds: 220),
               child: daftar.isEmpty
-                  ? const _KosongState(key: ValueKey('kosong'))
+                  ? _KosongState(
+                      key: const ValueKey('kosong'),
+                      adaFilter: _query.isNotEmpty ||
+                          _merekTerpilih != null ||
+                          _filter != null,
+                      onReset: _resetPencarian,
+                    )
                   : GridView.builder(
-                      key: ValueKey(_filter),
-                      padding: const EdgeInsets.fromLTRB(16, 16, 16, 16),
+                      key: ValueKey('$_filter|$_query|$_merekTerpilih'),
+                      padding: const EdgeInsets.fromLTRB(16, 14, 16, 16),
                       itemCount: daftar.length,
                       gridDelegate:
                           const SliverGridDelegateWithFixedCrossAxisCount(
@@ -86,23 +135,211 @@ class _ProdukScreenState extends State<ProdukScreen> {
       ),
     );
   }
+
+  Widget _searchBar() {
+    return Container(
+      height: 54,
+      padding: const EdgeInsets.only(left: 16, right: 8),
+      decoration: BoxDecoration(
+        color: Colors.white,
+        borderRadius: BorderRadius.circular(28),
+        border: Border.all(color: const Color(0xFFE5E9EC)),
+        boxShadow: const [
+          BoxShadow(
+            color: Color(0x0A000000),
+            blurRadius: 10,
+            offset: Offset(0, 3),
+          ),
+        ],
+      ),
+      child: Row(
+        children: [
+          const Icon(
+            Icons.search_rounded,
+            size: 22,
+            color: Color(0xFF94A3B8),
+          ),
+          const SizedBox(width: 10),
+          Expanded(
+            child: TextField(
+              controller: _cariC,
+              textInputAction: TextInputAction.search,
+              onChanged: (v) => setState(() => _query = v),
+              style: const TextStyle(
+                fontSize: 14,
+                color: AppColors.textTitle,
+              ),
+              decoration: InputDecoration(
+                isDense: true,
+                border: InputBorder.none,
+                hintText: tr('Cari merek, nama motor, dsb'),
+                hintStyle: const TextStyle(
+                  fontSize: 14,
+                  color: Color(0xFF94A3B8),
+                ),
+              ),
+            ),
+          ),
+          if (_query.isNotEmpty)
+            IconButton(
+              tooltip: tr('Hapus pencarian'),
+              onPressed: () {
+                _cariC.clear();
+                setState(() => _query = '');
+              },
+              icon: const Icon(
+                Icons.close_rounded,
+                size: 18,
+                color: Color(0xFF94A3B8),
+              ),
+            ),
+          Container(
+            width: 1,
+            height: 22,
+            margin: const EdgeInsets.symmetric(horizontal: 6),
+            color: const Color(0xFFE5E9EC),
+          ),
+          PopupMenuButton<String>(
+            tooltip: tr('Pilih seri motor'),
+            color: Colors.white,
+            elevation: 6,
+            offset: const Offset(0, 48),
+            shape: RoundedRectangleBorder(
+              borderRadius: BorderRadius.circular(14),
+              side: const BorderSide(color: Color(0xFFE5E9EC)),
+            ),
+            onSelected: (val) {
+              HapticFeedback.selectionClick();
+              setState(() {
+                _merekTerpilih = val == 'SEMUA' ? null : val;
+              });
+            },
+            itemBuilder: (context) => [
+              PopupMenuItem<String>(
+                value: 'SEMUA',
+                child: Row(
+                  children: [
+                    Icon(
+                      _merekTerpilih == null
+                          ? Icons.check_circle_rounded
+                          : Icons.apps_rounded,
+                      size: 18,
+                      color: _merekTerpilih == null
+                          ? AppColors.primary
+                          : const Color(0xFF94A3B8),
+                    ),
+                    const SizedBox(width: 10),
+                    const Text(
+                      'Semua Unit',
+                      style: TextStyle(fontWeight: FontWeight.w600),
+                    ),
+                  ],
+                ),
+              ),
+              const PopupMenuDivider(height: 1),
+              for (final m in _opsiMerek)
+                PopupMenuItem<String>(
+                  value: m,
+                  child: Row(
+                    children: [
+                      Icon(
+                        _merekTerpilih == m
+                            ? Icons.check_circle_rounded
+                            : Icons.two_wheeler_rounded,
+                        size: 18,
+                        color: _merekTerpilih == m
+                            ? AppColors.primary
+                            : const Color(0xFF94A3B8),
+                      ),
+                      const SizedBox(width: 10),
+                      Text(
+                        m,
+                        style: TextStyle(
+                          fontWeight: _merekTerpilih == m
+                              ? FontWeight.w700
+                              : FontWeight.w500,
+                          color: _merekTerpilih == m
+                              ? AppColors.primary
+                              : AppColors.textTitle,
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+            ],
+            child: Container(
+              height: 38,
+              padding: const EdgeInsets.symmetric(horizontal: 10),
+              decoration: BoxDecoration(
+                color: _merekTerpilih != null
+                    ? AppColors.primary.withAlpha(20)
+                    : const Color(0xFFF8FAFC),
+                borderRadius: BorderRadius.circular(14),
+              ),
+              child: Row(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  if (_merekTerpilih != null) ...[
+                    Text(
+                      _merekTerpilih!,
+                      style: const TextStyle(
+                        fontSize: 12,
+                        fontWeight: FontWeight.w700,
+                        color: AppColors.primary,
+                      ),
+                    ),
+                    const SizedBox(width: 4),
+                  ],
+                  const Icon(
+                    Icons.keyboard_arrow_down_rounded,
+                    size: 22,
+                    color: AppColors.primary,
+                  ),
+                ],
+              ),
+            ),
+          ),
+        ],
+      ),
+    );
+  }
 }
 
 class _KosongState extends StatelessWidget {
-  const _KosongState({super.key});
+  final bool adaFilter;
+  final VoidCallback onReset;
+
+  const _KosongState({
+    super.key,
+    required this.adaFilter,
+    required this.onReset,
+  });
 
   @override
   Widget build(BuildContext context) {
-    return const Center(
+    return Center(
       child: Column(
         mainAxisSize: MainAxisSize.min,
         children: [
-          Icon(Icons.two_wheeler, size: 48, color: AppColors.border),
-          SizedBox(height: 8),
-          Text(
-            'Belum ada motor dengan status ini',
-            style: TextStyle(fontSize: 13, color: AppColors.textMuted),
+          const Icon(Icons.two_wheeler, size: 48, color: AppColors.border),
+          const SizedBox(height: 8),
+          const Text(
+            'Motor tidak ditemukan',
+            style: TextStyle(fontSize: 13.5, color: AppColors.textMuted),
           ),
+          if (adaFilter) ...[
+            const SizedBox(height: 10),
+            TextButton(
+              onPressed: onReset,
+              child: const Text(
+                'Reset Pencarian',
+                style: TextStyle(
+                  fontWeight: FontWeight.w700,
+                  color: AppColors.primary,
+                ),
+              ),
+            ),
+          ],
         ],
       ),
     );

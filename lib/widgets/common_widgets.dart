@@ -142,7 +142,15 @@ class SpecRow extends StatelessWidget {
 class MotorButton extends StatelessWidget {
   final StatusMotor status;
   final VoidCallback? onPressed;
-  const MotorButton({super.key, required this.status, this.onPressed});
+  final String? label;
+  final Color? color;
+  const MotorButton({
+    super.key,
+    required this.status,
+    this.onPressed,
+    this.label,
+    this.color,
+  });
 
   @override
   Widget build(BuildContext context) {
@@ -150,7 +158,7 @@ class MotorButton extends StatelessWidget {
     final bisaDitekan = status != StatusMotor.perbaikan;
 
     return Material(
-      color: status.tombolColor,
+      color: color ?? status.tombolColor,
       borderRadius: BorderRadius.circular(10),
       child: InkWell(
         borderRadius: BorderRadius.circular(10),
@@ -161,7 +169,7 @@ class MotorButton extends StatelessWidget {
           child: FittedBox(
             fit: BoxFit.scaleDown,
             child: Text(
-              status.tombolLabel,
+              label ?? status.tombolLabel,
               style: TextStyle(
                 color: status.tombolTextColor,
                 fontSize: 12,

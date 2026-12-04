@@ -165,6 +165,26 @@ class DataRiwayatPembayaran {
   });
 }
 
+class DataPenyewaanAktif {
+  final String namaMotor;
+  final String modelMotor;
+  final String platNomor;
+  final int durasiHari;
+  final String lokasiPertemuan;
+  String lokasiPengembalian;
+  final int totalHarga;
+
+  DataPenyewaanAktif({
+    required this.namaMotor,
+    required this.modelMotor,
+    required this.platNomor,
+    required this.durasiHari,
+    required this.lokasiPertemuan,
+    required this.lokasiPengembalian,
+    required this.totalHarga,
+  });
+}
+
 // =====================================================================
 //  3. CONTROLLER TERPUSAT (GUEST = KOSONG, BARU DAFTAR = BERSIH,
 //     AKUN SIGMA = DATA & NOTIFIKASI DEBUG AKTIF)
@@ -199,19 +219,32 @@ class RyokouStateController extends ChangeNotifier {
     notifyListeners();
   }
 
-  /// Motor yang sedang disewa aktif per akun (email -> modelMotor).
-  final Map<String, String> _motorDisewaPerAkun = {};
+  /// Data penyewaan aktif per akun (email -> DataPenyewaanAktif).
+  final Map<String, DataPenyewaanAktif> _penyewaanAktifPerAkun = {};
 
   bool get sedangMenyewa {
     final email = emailLogin;
     if (email == null) return false;
-    return _motorDisewaPerAkun.containsKey(email);
+    return _penyewaanAktifPerAkun.containsKey(email);
   }
 
   String? get motorSedangDisewa {
     final email = emailLogin;
     if (email == null) return null;
-    return _motorDisewaPerAkun[email];
+    return _penyewaanAktifPerAkun[email]?.modelMotor;
+  }
+
+  DataPenyewaanAktif? get penyewaanAktif {
+    final email = emailLogin;
+    if (email == null) return null;
+    return _penyewaanAktifPerAkun[email];
+  }
+
+  void ubahLokasiPengembalian(String lokasiBaru) {
+    final aktif = penyewaanAktif;
+    if (aktif == null) return;
+    aktif.lokasiPengembalian = lokasiBaru;
+    notifyListeners();
   }
 
   /// Catat transaksi sewa motor yang langsung berhasil untuk testing.
@@ -221,10 +254,20 @@ class RyokouStateController extends ChangeNotifier {
     required String platNomor,
     required int durasiHari,
     required int totalHarga,
+    required String lokasiPertemuan,
+    required String lokasiPengembalian,
   }) {
     final email = emailLogin;
     if (email == null) return;
-    _motorDisewaPerAkun[email] = modelMotor;
+    _penyewaanAktifPerAkun[email] = DataPenyewaanAktif(
+      namaMotor: namaMotor,
+      modelMotor: modelMotor,
+      platNomor: platNomor,
+      durasiHari: durasiHari,
+      lokasiPertemuan: lokasiPertemuan,
+      lokasiPengembalian: lokasiPengembalian,
+      totalHarga: totalHarga,
+    );
 
     final now = DateTime.now();
     _riwayatPemesanan.insert(

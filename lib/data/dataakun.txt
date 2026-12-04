@@ -1,3 +1,3 @@
  Akun dummy (otomatis dibuat di AuthService.init):
 //    User    : sigma@email.com      / sigma123456
-//    Pegawai : pegawai@ryokou.com   / pegawai123
+//    Pegawai :   pegawai@ryokou.com / pegawai123

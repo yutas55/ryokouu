@@ -6,6 +6,7 @@ import 'data/auth_service.dart';
 import 'data/detail_motor.dart';
 import 'data/status_pengguna.dart';
 import 'testing.dart';
+import 'detail_denda_screen.dart';
 import 'informasi_denda_screen.dart';
 import 'models/motor.dart';
 import 'theme/app_assets.dart';
@@ -65,6 +66,8 @@ class _DetailMotorScreenState extends State<DetailMotorScreen> {
   TimeOfDay _jam = const TimeOfDay(hour: 10, minute: 0);
   String _lokasi = lokasiPopuler.first.$2;
   bool _lokasiTerkonfirmasi = false;
+  String _lokasiPengembalian = lokasiPopuler.first.$2;
+  bool _lokasiPengembalianTerkonfirmasi = false;
   bool _setuju = false;
 
   @override
@@ -214,9 +217,77 @@ class _DetailMotorScreenState extends State<DetailMotorScreen> {
     );
   }
 
+  bool get _punyaDendaAktif =>
+      AuthService.sudahLogin &&
+      (punyaDenda ||
+          RyokouStateController.instance.ambilDendaUser().any((d) => !d.lunas));
+
+  bool get _formPemesananLengkap =>
+      _tanggalAmbil != null &&
+      _durasi >= 1 &&
+      _lokasiTerkonfirmasi &&
+      _lokasiPengembalianTerkonfirmasi &&
+      _setuju;
+
+  void _tampilBlokirDenda() {
+    showDialog<void>(
+      context: context,
+      builder: (ctx) => AlertDialog(
+        backgroundColor: Colors.white,
+        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(20)),
+        title: const Text(
+          'Tidak Dapat Menyewa',
+          style: TextStyle(
+            fontSize: 18,
+            fontWeight: FontWeight.w700,
+            color: AppColors.statusDisewa,
+          ),
+        ),
+        content: const Text(
+          'Kamu masih memiliki tagihan denda yang belum diselesaikan. '
+          'Selesaikan denda terlebih dahulu sebelum melakukan pemesanan.',
+          style: TextStyle(fontSize: 14, height: 1.5, color: _teksAbu),
+        ),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.pop(ctx),
+            child: const Text(
+              'Tutup',
+              style: TextStyle(color: _teksAbu, fontWeight: FontWeight.w600),
+            ),
+          ),
+          FilledButton(
+            style: FilledButton.styleFrom(
+              backgroundColor: AppColors.statusDisewa,
+              shape: RoundedRectangleBorder(
+                borderRadius: BorderRadius.circular(10),
+              ),
+            ),
+            onPressed: () {
+              Navigator.pop(ctx);
+              Navigator.of(context).push(
+                MaterialPageRoute<void>(
+                  builder: (_) => const DetailDendaScreen(),
+                ),
+              );
+            },
+            child: const Text(
+              'Lihat Denda',
+              style: TextStyle(fontWeight: FontWeight.w700),
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+
   void _pindahTab(_Tab t) {
     if (t == _Tab.pemesanan && !AuthService.sudahLogin) {
       _tampilWajibLogin();
+      return;
+    }
+    if (t == _Tab.pemesanan && _punyaDendaAktif) {
+      _tampilBlokirDenda();
       return;
     }
     setState(() => _tab = t);
@@ -253,7 +324,15 @@ class _DetailMotorScreenState extends State<DetailMotorScreen> {
     });
   }
 
-  void _bukaDaftarLokasi() {
+  void _pilihLokasiPengembalian(String lokasi) {
+    setState(() {
+      _lokasiPengembalian = lokasi;
+      _lokasiPengembalianTerkonfirmasi = false;
+    });
+  }
+
+  void _bukaDaftarLokasi({bool untukPengembalian = false}) {
+    final aktif = untukPengembalian ? _lokasiPengembalian : _lokasi;
     showModalBottomSheet<void>(
       context: context,
       backgroundColor: Colors.white,
@@ -289,7 +368,7 @@ class _DetailMotorScreenState extends State<DetailMotorScreen> {
               const SizedBox(height: 10),
               for (final l in lokasiPopuler)
                 ListTile(
-                  selected: _lokasi == l.$2,
+                  selected: aktif == l.$2,
                   selectedTileColor: AppColors.cardSoft,
                   shape: RoundedRectangleBorder(
                     borderRadius: BorderRadius.circular(12),
@@ -306,14 +385,18 @@ class _DetailMotorScreenState extends State<DetailMotorScreen> {
                       color: AppColors.profilText,
                     ),
                   ),
-                  trailing: _lokasi == l.$2
+                  trailing: aktif == l.$2
                       ? const Icon(
                           Icons.check_circle_rounded,
                           color: AppColors.primary,
                         )
                       : null,
                   onTap: () {
-                    _pilihLokasi(l.$2);
+                    if (untukPengembalian) {
+                      _pilihLokasiPengembalian(l.$2);
+                    } else {
+                      _pilihLokasi(l.$2);
+                    }
                     Navigator.pop(ctx);
                   },
                 ),
@@ -352,6 +435,10 @@ class _DetailMotorScreenState extends State<DetailMotorScreen> {
       _tampilWajibLogin();
       return;
     }
+    if (_punyaDendaAktif) {
+      _tampilBlokirDenda();
+      return;
+    }
     _setDurasi(int.tryParse(_durasiC.text.trim()) ?? _durasi);
     if (_tanggalAmbil == null) {
       _pesan('Isi tanggal ambil terlebih dahulu');
@@ -359,6 +446,10 @@ class _DetailMotorScreenState extends State<DetailMotorScreen> {
     }
     if (!_lokasiTerkonfirmasi) {
       _pesan('Konfirmasi lokasi pertemuan terlebih dahulu');
+      return;
+    }
+    if (!_lokasiPengembalianTerkonfirmasi) {
+      _pesan('Konfirmasi lokasi pengembalian terlebih dahulu');
       return;
     }
     if (!_setuju) {
@@ -437,7 +528,8 @@ class _DetailMotorScreenState extends State<DetailMotorScreen> {
               baris('Tanggal Ambil', _tgl(_tanggalAmbil!)),
               baris('Jam Pengambilan', _jamTeks),
               baris('Durasi Sewa', '$_durasi Hari'),
-              baris('Lokasi Pertemuan', _lokasi),
+              baris('Lokasi Pertemuan / Antar', _lokasi),
+              baris('Lokasi Pengembalian', _lokasiPengembalian),
               const SizedBox(height: 12),
               Container(
                 padding: const EdgeInsets.all(16),
@@ -487,6 +579,8 @@ class _DetailMotorScreenState extends State<DetailMotorScreen> {
                       platNomor: _m.platNo,
                       durasiHari: _durasi,
                       totalHarga: total,
+                      lokasiPertemuan: _lokasi,
+                      lokasiPengembalian: _lokasiPengembalian,
                     );
                     Navigator.pop(ctx);
                     _pesan('Pembayaran berhasil! ${_m.nama} sedang disewa.');
@@ -1901,6 +1995,163 @@ class _DetailMotorScreenState extends State<DetailMotorScreen> {
         const SizedBox(height: 16),
 
         // ---- perhatian ----
+        // ---- lokasi pengembalian ----
+        _kartuPutih(
+          padding: const EdgeInsets.all(18),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              _kepalaKartu(
+                Icons.place_outlined,
+                'Lokasi Pengembalian',
+              ),
+              Container(
+                padding: const EdgeInsets.fromLTRB(16, 8, 8, 8),
+                decoration: BoxDecoration(
+                  color: _ubinBg,
+                  borderRadius: BorderRadius.circular(16),
+                  border: Border.all(color: _garis),
+                ),
+                child: Row(
+                  children: [
+                    const Icon(
+                      Icons.place_rounded,
+                      size: 22,
+                      color: AppColors.primary,
+                    ),
+                    const SizedBox(width: 12),
+                    Expanded(
+                      child: Text(
+                        _lokasiPengembalian,
+                        maxLines: 2,
+                        overflow: TextOverflow.ellipsis,
+                        style: const TextStyle(
+                          fontSize: 15,
+                          color: AppColors.profilText,
+                        ),
+                      ),
+                    ),
+                    const SizedBox(width: 8),
+                    Material(
+                      color: const Color(0xFFD4F5EA),
+                      borderRadius: BorderRadius.circular(10),
+                      child: InkWell(
+                        borderRadius: BorderRadius.circular(10),
+                        onTap: () =>
+                            _bukaDaftarLokasi(untukPengembalian: true),
+                        child: const Padding(
+                          padding: EdgeInsets.symmetric(
+                            horizontal: 10,
+                            vertical: 8,
+                          ),
+                          child: Text(
+                            'Pilih Lokasi Di Peta',
+                            style: TextStyle(
+                              fontSize: 11.5,
+                              fontWeight: FontWeight.w600,
+                              color: AppColors.primary,
+                            ),
+                          ),
+                        ),
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+              const SizedBox(height: 14),
+              const Text(
+                'Pilihan Lokasi Populer:',
+                style: TextStyle(fontSize: 14.5, color: _teksAbu),
+              ),
+              const SizedBox(height: 8),
+              Wrap(
+                spacing: 8,
+                runSpacing: 8,
+                children: [
+                  for (final l in lokasiPopuler)
+                    Material(
+                      color: _lokasiPengembalian == l.$2
+                          ? AppColors.primary
+                          : AppColors.tuneBg,
+                      borderRadius: BorderRadius.circular(14),
+                      child: InkWell(
+                        borderRadius: BorderRadius.circular(14),
+                        onTap: () => _pilihLokasiPengembalian(l.$2),
+                        child: Padding(
+                          padding: const EdgeInsets.symmetric(
+                            horizontal: 16,
+                            vertical: 10,
+                          ),
+                          child: Text(
+                            l.$1,
+                            style: TextStyle(
+                              fontSize: 14.5,
+                              fontWeight: FontWeight.w600,
+                              color: _lokasiPengembalian == l.$2
+                                  ? Colors.white
+                                  : AppColors.profilSubtext,
+                            ),
+                          ),
+                        ),
+                      ),
+                    ),
+                ],
+              ),
+              const SizedBox(height: 16),
+              Material(
+                color: _lokasiPengembalianTerkonfirmasi
+                    ? AppColors.statusTersedia
+                    : const Color(0xFFE8EDEC),
+                borderRadius: BorderRadius.circular(16),
+                child: InkWell(
+                  borderRadius: BorderRadius.circular(16),
+                  onTap: () => setState(
+                    () => _lokasiPengembalianTerkonfirmasi =
+                        !_lokasiPengembalianTerkonfirmasi,
+                  ),
+                  child: Container(
+                    height: 54,
+                    decoration: BoxDecoration(
+                      borderRadius: BorderRadius.circular(16),
+                      border: Border.all(
+                        color: _lokasiPengembalianTerkonfirmasi
+                            ? AppColors.statusTersedia
+                            : _garis,
+                      ),
+                    ),
+                    child: Row(
+                      mainAxisAlignment: MainAxisAlignment.center,
+                      children: [
+                        Icon(
+                          Icons.check_rounded,
+                          size: 20,
+                          color: _lokasiPengembalianTerkonfirmasi
+                              ? Colors.white
+                              : AppColors.profilText,
+                        ),
+                        const SizedBox(width: 8),
+                        Text(
+                          _lokasiPengembalianTerkonfirmasi
+                              ? 'Lokasi Pengembalian Terkonfirmasi'
+                              : 'Konfirmasi Lokasi',
+                          style: TextStyle(
+                            fontSize: 15,
+                            fontWeight: FontWeight.w600,
+                            color: _lokasiPengembalianTerkonfirmasi
+                                ? Colors.white
+                                : AppColors.profilText,
+                          ),
+                        ),
+                      ],
+                    ),
+                  ),
+                ),
+              ),
+            ],
+          ),
+        ),
+        const SizedBox(height: 16),
+
         Container(
           padding: const EdgeInsets.all(18),
           decoration: BoxDecoration(
@@ -2178,7 +2429,13 @@ class _DetailMotorScreenState extends State<DetailMotorScreen> {
       }
     } else if (_tab == _Tab.pemesanan) {
       teks = 'LANJUT KE PEMBAYARAN';
-      aksi = _lanjutBayar;
+      if (_formPemesananLengkap) {
+        aksi = _lanjutBayar;
+      } else {
+        aksi = null;
+        warna = AppColors.tombolNonaktif;
+        warnaTeks = AppColors.tombolNonaktifText;
+      }
     } else if (_tab == _Tab.penyewaan) {
       teks = 'KEMBALI KE KATALOG PRODUK';
       warna = AppColors.statusTersedia;

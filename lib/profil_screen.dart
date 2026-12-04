@@ -3,7 +3,7 @@ import 'package:flutter_svg/flutter_svg.dart';
 import 'package:ryokou/bahasa.dart';
 
 import 'bantuan_screen.dart';
-import 'detail_motor_screen.dart';
+import 'detail_penyewaan_screen.dart';
 import 'data/status_pengguna.dart';
 import 'detail_denda_screen.dart';
 import 'informasi_denda_screen.dart';
@@ -289,31 +289,17 @@ class _ProfilScreenState extends State<ProfilScreen> {
                         color: AppColors.profilSubtext,
                       ),
                     ),
-                    const SizedBox(height: 2),
-                    Text(
-                      emailPengguna,
-                      maxLines: 1,
-                      overflow: TextOverflow.ellipsis,
-                      style: const TextStyle(fontSize: 12.5, color: AppColors.profilSubtext),
-                    ),
-                    const SizedBox(height: 2),
-                    Row(
+                    const SizedBox(height: 8),
+                    Wrap(
+                      spacing: 8,
+                      runSpacing: 6,
+                      crossAxisAlignment: WrapCrossAlignment.center,
                       children: [
-                        const Icon(Icons.lock_outline_rounded, size: 12, color: AppColors.profilSubtext),
-                        const SizedBox(width: 4),
-                        Text(
-                          '•' * kataSandiPengguna.length.clamp(0, 12),
-                          style: const TextStyle(
-                            fontSize: 12.5,
-                            letterSpacing: 1,
-                            color: AppColors.profilSubtext,
-                          ),
-                        ),
+                        _badgeTerverifikasi(),
+                        if ((AuthService.akunAktif?.status ?? '').isNotEmpty)
+                          _badgeStatus(AuthService.akunAktif!.status),
                       ],
                     ),
-                    const SizedBox(height: 6),
-                    const SizedBox(height: 6),
-                    _badgeTerverifikasi(),
                   ],
                 ),
               ),
@@ -503,6 +489,24 @@ Widget _kartuTamu(BuildContext context) {
 
   /// Kotak kiri: abu-abu "Belum Menyewa Motor" atau hijau "Sedang Menyewa ..."
   /// (mengikuti variabel sewaMotor).
+  Widget _badgeStatus(String status) {
+    return Container(
+      padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
+      decoration: BoxDecoration(
+        color: AppColors.primary,
+        borderRadius: BorderRadius.circular(20),
+      ),
+      child: Text(
+        status,
+        style: const TextStyle(
+          fontSize: 11,
+          fontWeight: FontWeight.w600,
+          color: Colors.white,
+        ),
+      ),
+    );
+  }
+
   Widget _tileStatusSewa() {
     final menyewa = _sewa;
     final warnaTeks = menyewa ? Colors.white : AppColors.profilText;
@@ -583,10 +587,9 @@ Widget _kartuTamu(BuildContext context) {
     } else if (_sewa) {
       teks = 'Lihat Detail\nPenyewaan';
       warna = AppColors.primary;
-      onTap = () => bukaDetailMotor(
+      onTap = () => _buka(
         context,
-        _motorDisewa(),
-        status: StatusMotor.disewa,
+        DetailPenyewaanScreen(motorFallback: _motorDisewa()),
       );
     } else {
       teks = 'Sewa\nSekarang!';

@@ -12,75 +12,241 @@ class BerandaScreen extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    // Tetap menampilkan Vario 125 dan Honda Beat Deluxe
     final rekomendasi = dataMotor.where((m) => m.tersedia).take(2).toList();
 
     return Scaffold(
+      backgroundColor: AppColors.pageBg,
       appBar: const RyokouTopBar(title: 'BERANDA'),
       bottomNavigationBar: const RyokouNavBar(current: NavTab.beranda),
       body: ListView(
-        padding: const EdgeInsets.all(16),
+        padding: const EdgeInsets.fromLTRB(16, 16, 16, 24),
         children: [
-          // Banner
+          // 1. Banner Utama
           Container(
             width: double.infinity,
-            height: 150,
-            padding: const EdgeInsets.all(16),
+            clipBehavior: Clip.antiAlias,
             decoration: BoxDecoration(
-              color: AppColors.primary,
-              borderRadius: BorderRadius.circular(12),
+              gradient: const LinearGradient(
+                begin: Alignment.topLeft,
+                end: Alignment.bottomRight,
+                colors: [Color(0xFF0E4752), Color(0xFF06323B)],
+              ),
+              borderRadius: BorderRadius.circular(20),
+              boxShadow: const [
+                BoxShadow(
+                  color: Color(0x1A06323B),
+                  blurRadius: 14,
+                  offset: Offset(0, 6),
+                ),
+              ],
             ),
-            child: const Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
+            child: Stack(
               children: [
-                Text(
-                  'Sewa Motor Harian Hemat\ndan Cepat',
-                  style: TextStyle(
-                    color: Colors.white,
-                    fontSize: 15,
-                    fontWeight: FontWeight.w700,
-                    height: 1.3,
+                Positioned(
+                  right: -28,
+                  bottom: -28,
+                  child: Container(
+                    width: 140,
+                    height: 140,
+                    decoration: BoxDecoration(
+                      color: Colors.white.withAlpha(12),
+                      shape: BoxShape.circle,
+                    ),
                   ),
                 ),
-                SizedBox(height: 10),
-                Text(
-                  'Daerah Malang\ndan Batu',
-                  style: TextStyle(
-                    color: Colors.white70,
-                    fontSize: 11,
-                    height: 1.4,
+                Padding(
+                  padding: const EdgeInsets.fromLTRB(20, 22, 20, 22),
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      const Text(
+                        'Sewa Motor Harian Hemat dan\nCepat di Malang & Batu',
+                        style: TextStyle(
+                          color: Colors.white,
+                          fontSize: 19,
+                          fontWeight: FontWeight.w800,
+                          height: 1.25,
+                        ),
+                      ),
+                      const SizedBox(height: 10),
+                      Text.rich(
+                        TextSpan(
+                          style: TextStyle(
+                            color: Colors.white.withAlpha(215),
+                            fontSize: 12.5,
+                            height: 1.45,
+                          ),
+                          children: const [
+                            TextSpan(
+                              text:
+                                  'Jelajahi Batu, dan Malang tanpa ribet. Unit '
+                                  'terawat servis rutin, garansi tepat waktu, '
+                                  'serta disediakan ',
+                            ),
+                            TextSpan(
+                              text: 'Helm & Jas Hujan!',
+                              style: TextStyle(
+                                color: Colors.white,
+                                fontWeight: FontWeight.w700,
+                              ),
+                            ),
+                          ],
+                        ),
+                      ),
+                    ],
                   ),
                 ),
               ],
             ),
           ),
-          const SizedBox(height: 28),
+          const SizedBox(height: 14),
 
-          // Header rekomendasi
+          // 2. Banner Layanan Antar-Jemput Gratis
+          Container(
+            width: double.infinity,
+            padding: const EdgeInsets.fromLTRB(20, 18, 18, 18),
+            decoration: BoxDecoration(
+              gradient: const LinearGradient(
+                begin: Alignment.topLeft,
+                end: Alignment.bottomRight,
+                colors: [Color(0xFF0A5B50), Color(0xFF0F7668)],
+              ),
+              borderRadius: BorderRadius.circular(20),
+              boxShadow: const [
+                BoxShadow(
+                  color: Color(0x140A5B50),
+                  blurRadius: 12,
+                  offset: Offset(0, 5),
+                ),
+              ],
+            ),
+            child: Row(
+              children: [
+                Expanded(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      const Text(
+                        'Gratis Antar untuk daerah kota\nMalang & Batu',
+                        style: TextStyle(
+                          color: Colors.white,
+                          fontSize: 16,
+                          fontWeight: FontWeight.w700,
+                          height: 1.35,
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+                const SizedBox(width: 12),
+                Container(
+                  width: 44,
+                  height: 44,
+                  decoration: BoxDecoration(
+                    color: Colors.white.withAlpha(28),
+                    shape: BoxShape.circle,
+                    border: Border.all(
+                      color: Colors.white.withAlpha(65),
+                      width: 1,
+                    ),
+                  ),
+                  child: const Icon(
+                    Icons.location_on_outlined,
+                    color: Colors.white,
+                    size: 22,
+                  ),
+                ),
+              ],
+            ),
+          ),
+          const SizedBox(height: 22),
+
+          // 3. Jaminan Kualitas Unit RYOKOU
+          _judulBagian('Jaminan Kualitas Unit RYOKOU'),
+          const SizedBox(height: 12),
+          Container(
+            padding: const EdgeInsets.all(16),
+            decoration: BoxDecoration(
+              color: Colors.white,
+              borderRadius: BorderRadius.circular(18),
+              border: Border.all(color: AppColors.cardBorder),
+              boxShadow: const [
+                BoxShadow(
+                  color: Color(0x0A000000),
+                  blurRadius: 10,
+                  offset: Offset(0, 3),
+                ),
+              ],
+            ),
+            child: Row(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Container(
+                  width: 34,
+                  height: 34,
+                  decoration: BoxDecoration(
+                    shape: BoxShape.circle,
+                    border: Border.all(color: AppColors.primary, width: 1.8),
+                  ),
+                  child: const Icon(
+                    Icons.check_rounded,
+                    size: 20,
+                    color: AppColors.primary,
+                  ),
+                ),
+                const SizedBox(width: 14),
+                Expanded(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      const Text(
+                        'Standar Kualitas & Perawatan Unit',
+                        style: TextStyle(
+                          fontSize: 14.5,
+                          fontWeight: FontWeight.w700,
+                          color: AppColors.textTitle,
+                        ),
+                      ),
+                      const SizedBox(height: 6),
+                      const Text(
+                        'Setiap unit motor RYOKOU rutin diservis berkala, '
+                        'dicek tekanan ban, rem, serta kelistrikan sebelum '
+                        'diserahkan.',
+                        style: TextStyle(
+                          fontSize: 12.5,
+                          height: 1.5,
+                          color: Color(0xFF5A6570),
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+              ],
+            ),
+          ),
+          const SizedBox(height: 22),
+
+          // 4. Rekomendasi Motor (Vario 125 & Honda Beat Deluxe)
           Row(
             children: [
-              Container(width: 3, height: 14, color: AppColors.primary),
-              const SizedBox(width: 6),
-              const Text(
-                'Rekomendasi Motor',
-                style: TextStyle(fontWeight: FontWeight.w700, fontSize: 13),
-              ),
-              const Spacer(),
+              Expanded(child: _judulBagian('Rekomendasi Motor')),
               GestureDetector(
-                onTap: () =>
-                    Navigator.of(context)
-                        .pushReplacementNamed(NavTab.produk.route),
+                onTap: () => Navigator.of(
+                  context,
+                ).pushReplacementNamed(NavTab.produk.route),
                 child: const Text(
                   'Lihat Semua >',
                   style: TextStyle(
-                    fontSize: 10,
-                    fontWeight: FontWeight.w600,
+                    fontSize: 12,
+                    fontWeight: FontWeight.w700,
                     color: AppColors.primary,
                   ),
                 ),
               ),
             ],
           ),
-          const SizedBox(height: 10),
+          const SizedBox(height: 12),
 
           ...rekomendasi.map(
             (m) => Padding(
@@ -90,6 +256,30 @@ class BerandaScreen extends StatelessWidget {
           ),
         ],
       ),
+    );
+  }
+
+  static Widget _judulBagian(String teks) {
+    return Row(
+      children: [
+        Container(
+          width: 4,
+          height: 18,
+          decoration: BoxDecoration(
+            color: AppColors.primary,
+            borderRadius: BorderRadius.circular(4),
+          ),
+        ),
+        const SizedBox(width: 8),
+        Text(
+          teks,
+          style: const TextStyle(
+            fontWeight: FontWeight.w800,
+            fontSize: 15,
+            color: AppColors.textTitle,
+          ),
+        ),
+      ],
     );
   }
 }

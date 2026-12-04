@@ -17,22 +17,6 @@ import 'theme/app_colors.dart';
 import 'widgets/navbar.dart';
 
 void main() => runApp(const RyokouApp());
-
-// =====================================================================
-//  SISTEM ROLE
-//
-//  Peran akun (enum Peran + Akun.peran) ada di data/auth_service.dart:
-//    - Peran.user    : penyewa. Semua akun hasil pendaftaran = user.
-//    - Peran.pegawai : staf RYOKOU. Tidak bisa dibuat lewat form daftar.
-//
-//  Aturan akses ditulis di RoleGuard di bawah. Setiap route yang dibuka
-//  lewat Navigator (pushNamed, dll.) dicek di onGenerateRoute: kalau
-//  peran akun tidak cocok, yang tampil AksesDitolakScreen.
-//
-//
-//  Menambah halaman khusus pegawai: beri nama route berawalan
-//  "/pegawai" (lihat PegawaiRoutes), lalu daftarkan di _bangunHalaman().
-// =====================================================================
 class RoleGuard {
   const RoleGuard._();
 
