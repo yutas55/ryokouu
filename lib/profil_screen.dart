@@ -101,7 +101,7 @@ class _ProfilScreenState extends State<ProfilScreen> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      backgroundColor: AppColors.pageBg,
+      backgroundColor: AppColors.bg(context),
       appBar: const RyokouTopBar(title: 'PROFIL'),
       bottomNavigationBar: const RyokouNavBar(current: NavTab.profil),
       body: SingleChildScrollView(
@@ -153,10 +153,10 @@ class _ProfilScreenState extends State<ProfilScreen> {
       padding: const EdgeInsets.only(left: 4, bottom: 8),
       child: Text(
         teks,
-        style: const TextStyle(
+        style: TextStyle(
           fontSize: 14,
           fontWeight: FontWeight.w500,
-          color: AppColors.profilText,
+          color: AppColors.title(context),
         ),
       ),
     );
@@ -185,7 +185,7 @@ class _ProfilScreenState extends State<ProfilScreen> {
           ],
         ),
         child: Material(
-          color: AppColors.cardSoft,
+          color: AppColors.surfaceSoft(context),
           borderRadius: BorderRadius.circular(16),
           clipBehavior: Clip.antiAlias,
           child: Padding(padding: padding, child: child),
@@ -228,27 +228,27 @@ class _ProfilScreenState extends State<ProfilScreen> {
                 children: [
                   Text(
                     judul,
-                    style: const TextStyle(
+                    style: TextStyle(
                       fontSize: 14,
                       fontWeight: FontWeight.w600,
-                      color: AppColors.profilText,
+                      color: AppColors.title(context),
                     ),
                   ),
                   const SizedBox(height: 2),
                   Text(
                     subjudul,
-                    style: const TextStyle(
+                    style: TextStyle(
                       fontSize: 12,
-                      color: AppColors.profilSubtext,
+                      color: AppColors.sub(context),
                     ),
                   ),
                 ],
               ),
             ),
-            const Icon(
+            Icon(
               Icons.chevron_right_rounded,
               size: 22,
-              color: AppColors.chevron,
+              color: AppColors.accent(context),
             ),
           ],
         ),
@@ -275,18 +275,18 @@ class _ProfilScreenState extends State<ProfilScreen> {
                   children: [
                     Text(
                       namaPengguna,
-                      style: const TextStyle(
+                      style: TextStyle(
                         fontSize: 17,
                         fontWeight: FontWeight.w600,
-                        color: AppColors.profilText,
+                        color: AppColors.title(context),
                       ),
                     ),
                     const SizedBox(height: 2),
                     Text(
                       noHpPengguna,
-                      style: const TextStyle(
+                      style: TextStyle(
                         fontSize: 12.5,
-                        color: AppColors.profilSubtext,
+                        color: AppColors.sub(context),
                       ),
                     ),
                     const SizedBox(height: 8),
@@ -305,17 +305,17 @@ class _ProfilScreenState extends State<ProfilScreen> {
               ),
               // Icon ubah profil
               Material(
-                color: AppColors.tuneBg,
+                color: AppColors.surface(context),
                 shape: const CircleBorder(),
                 child: InkWell(
                   customBorder: const CircleBorder(),
                   onTap: () => _bukaEditProfil(context),
-                  child: const Padding(
+                  child: Padding(
                     padding: EdgeInsets.all(12),
                     child: Icon(
                       Icons.tune_rounded,
                       size: 22,
-                      color: AppColors.profilSubtext,
+                      color: AppColors.sub(context),
                     ),
                   ),
                 ),
@@ -350,7 +350,7 @@ Widget _kartuTamu(BuildContext context) {
           children: [
             _avatar(),
             const SizedBox(width: 14),
-            const Expanded(
+            Expanded(
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
@@ -359,7 +359,7 @@ Widget _kartuTamu(BuildContext context) {
                     style: TextStyle(
                       fontSize: 17,
                       fontWeight: FontWeight.w600,
-                      color: AppColors.profilText,
+                      color: AppColors.title(context),
                     ),
                   ),
                   SizedBox(height: 4),
@@ -368,7 +368,7 @@ Widget _kartuTamu(BuildContext context) {
                     style: TextStyle(
                       fontSize: 12.5,
                       height: 1.35,
-                      color: AppColors.profilSubtext,
+                      color: AppColors.sub(context),
                     ),
                   ),
                 ],
@@ -376,17 +376,17 @@ Widget _kartuTamu(BuildContext context) {
             ),
             // Ikon ubah profil: belum login -> diarahkan ke Masuk
             Material(
-              color: AppColors.tuneBg,
+              color: AppColors.surface(context),
               shape: const CircleBorder(),
               child: InkWell(
                 customBorder: const CircleBorder(),
                 onTap: () => _bukaEditProfil(context),
-                child: const Padding(
+                child: Padding(
                   padding: EdgeInsets.all(12),
                   child: Icon(
                     Icons.tune_rounded,
                     size: 22,
-                    color: AppColors.profilSubtext,
+                    color: AppColors.sub(context),
                   ),
                 ),
               ),

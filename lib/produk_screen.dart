@@ -73,7 +73,7 @@ class _ProdukScreenState extends State<ProdukScreen> {
         .toList();
 
     return Scaffold(
-      backgroundColor: AppColors.pageBg,
+      backgroundColor: AppColors.bg(context),
       appBar: const RyokouTopBar(title: 'KATALOG PRODUK'),
       bottomNavigationBar: const RyokouNavBar(current: NavTab.produk),
       body: Column(
@@ -141,9 +141,9 @@ class _ProdukScreenState extends State<ProdukScreen> {
       height: 54,
       padding: const EdgeInsets.only(left: 16, right: 8),
       decoration: BoxDecoration(
-        color: Colors.white,
+        color: AppColors.surface(context),
         borderRadius: BorderRadius.circular(28),
-        border: Border.all(color: const Color(0xFFE5E9EC)),
+        border: Border.all(color: AppColors.line(context)),
         boxShadow: const [
           BoxShadow(
             color: Color(0x0A000000),
@@ -154,10 +154,10 @@ class _ProdukScreenState extends State<ProdukScreen> {
       ),
       child: Row(
         children: [
-          const Icon(
+          Icon(
             Icons.search_rounded,
             size: 22,
-            color: Color(0xFF94A3B8),
+            color: AppColors.sub(context),
           ),
           const SizedBox(width: 10),
           Expanded(
@@ -165,17 +165,17 @@ class _ProdukScreenState extends State<ProdukScreen> {
               controller: _cariC,
               textInputAction: TextInputAction.search,
               onChanged: (v) => setState(() => _query = v),
-              style: const TextStyle(
+              style: TextStyle(
                 fontSize: 14,
-                color: AppColors.textTitle,
+                color: AppColors.title(context),
               ),
               decoration: InputDecoration(
                 isDense: true,
                 border: InputBorder.none,
                 hintText: tr('Cari merek, nama motor, dsb'),
-                hintStyle: const TextStyle(
+                hintStyle: TextStyle(
                   fontSize: 14,
-                  color: Color(0xFF94A3B8),
+                  color: AppColors.sub(context),
                 ),
               ),
             ),
@@ -187,10 +187,10 @@ class _ProdukScreenState extends State<ProdukScreen> {
                 _cariC.clear();
                 setState(() => _query = '');
               },
-              icon: const Icon(
+              icon: Icon(
                 Icons.close_rounded,
                 size: 18,
-                color: Color(0xFF94A3B8),
+                color: AppColors.sub(context),
               ),
             ),
           Container(
@@ -201,7 +201,7 @@ class _ProdukScreenState extends State<ProdukScreen> {
           ),
           PopupMenuButton<String>(
             tooltip: tr('Pilih seri motor'),
-            color: Colors.white,
+            color: AppColors.surface(context),
             elevation: 6,
             offset: const Offset(0, 48),
             shape: RoundedRectangleBorder(
@@ -273,7 +273,7 @@ class _ProdukScreenState extends State<ProdukScreen> {
               decoration: BoxDecoration(
                 color: _merekTerpilih != null
                     ? AppColors.primary.withAlpha(20)
-                    : const Color(0xFFF8FAFC),
+                    : AppColors.surfaceSoft(context),
                 borderRadius: BorderRadius.circular(14),
               ),
               child: Row(
@@ -290,10 +290,10 @@ class _ProdukScreenState extends State<ProdukScreen> {
                     ),
                     const SizedBox(width: 4),
                   ],
-                  const Icon(
+                  Icon(
                     Icons.keyboard_arrow_down_rounded,
                     size: 22,
-                    color: AppColors.primary,
+                    color: AppColors.accent(context),
                   ),
                 ],
               ),

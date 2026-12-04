@@ -1,5 +1,9 @@
 import 'package:flutter/material.dart';
 
+
+/// Status tema gelap global (dipantau oleh MaterialApp di main.dart).
+final ValueNotifier<bool> modeGelap = ValueNotifier<bool>(false);
+
 class AppColors {
   static const primary = Color(0xFF104652);
   static const badgeBg = Color(0xFFC8F7DC); // badge "Tersedia"
@@ -46,4 +50,41 @@ class AppColors {
   static const avatarGrey = Color(0xFFA5A5A5);
   static const tombolNonaktif = Color(0xFFE2E8F0); // tombol "Sedang Diperbaiki"
   static const tombolNonaktifText = Color(0xFF64748B);
+
+  // ---- Dark Mode Palette (selaras dengan tema teal RYOKOU) ----
+  static const darkPageBg = Color(0xFF0B1416);
+  static const darkSurface = Color(0xFF132226);
+  static const darkSurfaceSoft = Color(0xFF192D32);
+  static const darkBorder = Color(0xFF233B42);
+  static const darkPrimary = Color(0xFF2DD4BF);
+  static const darkPrimaryBtn = Color(0xFF0F766E);
+  static const darkText = Color(0xFFF1F5F9);
+  static const darkSubtext = Color(0xFF94A3B8);
+
+  static bool isDark(BuildContext context) =>
+      Theme.of(context).brightness == Brightness.dark;
+
+  static Color bg(BuildContext context) =>
+      isDark(context) ? darkPageBg : pageBg;
+
+  static Color surface(BuildContext context) =>
+      isDark(context) ? darkSurface : Colors.white;
+
+  static Color surfaceSoft(BuildContext context) =>
+      isDark(context) ? darkSurfaceSoft : cardSoft;
+
+  static Color line(BuildContext context) =>
+      isDark(context) ? darkBorder : cardBorder;
+
+  static Color title(BuildContext context) =>
+      isDark(context) ? darkText : textTitle;
+
+  static Color sub(BuildContext context) =>
+      isDark(context) ? darkSubtext : profilSubtext;
+
+  static Color accent(BuildContext context) =>
+      isDark(context) ? darkPrimary : primary;
+
+  static Color accentBtn(BuildContext context) =>
+      isDark(context) ? darkPrimaryBtn : primary;
 }

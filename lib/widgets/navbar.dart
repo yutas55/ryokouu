@@ -29,9 +29,9 @@ class RyokouNavBar extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Container(
-      decoration: const BoxDecoration(
-        color: Colors.white,
-        border: Border(top: BorderSide(color: AppColors.border, width: 0.5)),
+      decoration: BoxDecoration(
+        color: AppColors.surface(context),
+        border: Border(top: BorderSide(color: AppColors.line(context), width: 0.5)),
         boxShadow: [
           BoxShadow(
             color: Color(0x0F000000),
@@ -83,7 +83,7 @@ class _NavItem extends StatelessWidget {
           duration: const Duration(milliseconds: 300),
           curve: Curves.easeOut,
           builder: (context, t, _) {
-            final color = Color.lerp(Colors.black, AppColors.primary, t)!;
+            final color = Color.lerp(AppColors.title(context), AppColors.accent(context), t)!;
             return Column(
               mainAxisSize: MainAxisSize.min,
               children: [
@@ -124,7 +124,7 @@ class _NavItem extends StatelessWidget {
                           child: Container(
                             height: 2,
                             decoration: BoxDecoration(
-                              color: AppColors.primary,
+                              color: AppColors.accent(context),
                               borderRadius: BorderRadius.circular(2),
                             ),
                           ),

@@ -6,7 +6,6 @@ import 'widgets/topbar.dart';
 
 // Pengaturan tersimpan selama aplikasi berjalan (top-level, jadi tidak
 // hilang saat halaman Setting ditutup lalu dibuka lagi).
-bool _modeGelap = false;
 bool _pengingatKembali = true;
 
 const String _versiApp = '2.4.1';
@@ -34,7 +33,7 @@ class _SettingScreenState extends State<SettingScreen> {
   void _pilihBahasa() {
     showModalBottomSheet<void>(
       context: context,
-      backgroundColor: Colors.white,
+      backgroundColor: AppColors.surface(context),
       shape: const RoundedRectangleBorder(
         borderRadius: BorderRadius.vertical(top: Radius.circular(24)),
       ),
@@ -56,12 +55,12 @@ class _SettingScreenState extends State<SettingScreen> {
                 ),
               ),
               const SizedBox(height: 16),
-              const Text(
+              Text(
                 'Bahasa Aplikasi',
                 style: TextStyle(
                   fontSize: 18,
                   fontWeight: FontWeight.w700,
-                  color: AppColors.primary,
+                  color: AppColors.accent(context),
                 ),
               ),
               const SizedBox(height: 10),
@@ -74,16 +73,16 @@ class _SettingScreenState extends State<SettingScreen> {
                   ),
                   title: Text(
                     o.$2,
-                    style: const TextStyle(
+                    style: TextStyle(
                       fontSize: 14.5,
                       fontWeight: FontWeight.w600,
-                      color: AppColors.profilText,
+                      color: AppColors.title(context),
                     ),
                   ),
                   trailing: o.$1 == bahasaAktif.value
-                      ? const Icon(
+                      ? Icon(
                           Icons.check_circle_rounded,
-                          color: AppColors.primary,
+                          color: AppColors.accent(context),
                         )
                       : null,
                   onTap: () {
@@ -144,7 +143,7 @@ class _SettingScreenState extends State<SettingScreen> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      backgroundColor: AppColors.pageBg,
+      backgroundColor: AppColors.bg(context),
       appBar: const RyokouTopBar(title: 'SETTING'),
       body: ListView(
         padding: const EdgeInsets.fromLTRB(16, 12, 16, 32),
@@ -168,10 +167,10 @@ class _SettingScreenState extends State<SettingScreen> {
                 judul: 'Mode Gelap (Dark Mode)',
                 subjudul: 'Mengubah tema tampilan menjadi gelap hemat daya',
                 trailing: _saklar(
-                  _modeGelap,
-                  (v) => setState(() => _modeGelap = v),
+                  modeGelap.value,
+                  (v) => setState(() => modeGelap.value = v),
                 ),
-                onTap: () => setState(() => _modeGelap = !_modeGelap),
+                onTap: () => setState(() => modeGelap.value = !modeGelap.value),
               ),
             ],
           ),
@@ -217,17 +216,17 @@ class _SettingScreenState extends State<SettingScreen> {
 
   Widget _tombolKembali() {
     return Material(
-      color: AppColors.tuneBg,
+      color: AppColors.surfaceSoft(context),
       shape: const CircleBorder(),
       child: InkWell(
         customBorder: const CircleBorder(),
         onTap: () => Navigator.of(context).maybePop(),
-        child: const Padding(
+        child: Padding(
           padding: EdgeInsets.all(12),
           child: Icon(
             Icons.arrow_back_rounded,
             size: 24,
-            color: AppColors.profilText,
+            color: AppColors.title(context),
           ),
         ),
       ),
@@ -253,11 +252,11 @@ class _SettingScreenState extends State<SettingScreen> {
               const SizedBox(width: 8),
               Text(
                 judul,
-                style: const TextStyle(
+                style: TextStyle(
                   fontSize: 12,
                   fontWeight: FontWeight.w700,
                   letterSpacing: 0.8,
-                  color: AppColors.profilSubtext,
+                  color: AppColors.sub(context),
                 ),
               ),
             ],
@@ -275,7 +274,7 @@ class _SettingScreenState extends State<SettingScreen> {
             ],
           ),
           child: Material(
-            color: Colors.white,
+            color: AppColors.surface(context),
             borderRadius: BorderRadius.circular(20),
             clipBehavior: Clip.antiAlias,
             child: Column(
@@ -332,10 +331,10 @@ class _SettingScreenState extends State<SettingScreen> {
                       Flexible(
                         child: Text(
                           judul,
-                          style: const TextStyle(
+                          style: TextStyle(
                             fontSize: 14.5,
                             fontWeight: FontWeight.w700,
-                            color: AppColors.profilText,
+                            color: AppColors.title(context),
                           ),
                         ),
                       ),
@@ -352,11 +351,11 @@ class _SettingScreenState extends State<SettingScreen> {
                           ),
                           child: Text(
                             badge,
-                            style: const TextStyle(
+                            style: TextStyle(
                               fontSize: 9.5,
                               fontWeight: FontWeight.w800,
                               letterSpacing: 0.4,
-                              color: AppColors.primary,
+                              color: AppColors.accent(context),
                             ),
                           ),
                         ),
@@ -366,10 +365,10 @@ class _SettingScreenState extends State<SettingScreen> {
                   const SizedBox(height: 3),
                   Text(
                     subjudul,
-                    style: const TextStyle(
+                    style: TextStyle(
                       fontSize: 12,
                       height: 1.35,
-                      color: AppColors.profilSubtext,
+                      color: AppColors.sub(context),
                     ),
                   ),
                 ],
@@ -405,17 +404,17 @@ class _SettingScreenState extends State<SettingScreen> {
           ],
           Text(
             teks,
-            style: const TextStyle(
+            style: TextStyle(
               fontSize: 11.5,
               fontWeight: FontWeight.w700,
-              color: AppColors.primary,
+              color: AppColors.accent(context),
             ),
           ),
           if (chevron)
-            const Icon(
+            Icon(
               Icons.chevron_right_rounded,
               size: 16,
-              color: AppColors.primary,
+              color: AppColors.accent(context),
             ),
         ],
       ),

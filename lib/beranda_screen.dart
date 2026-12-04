@@ -16,7 +16,7 @@ class BerandaScreen extends StatelessWidget {
     final rekomendasi = dataMotor.where((m) => m.tersedia).take(2).toList();
 
     return Scaffold(
-      backgroundColor: AppColors.pageBg,
+      backgroundColor: AppColors.bg(context),
       appBar: const RyokouTopBar(title: 'BERANDA'),
       bottomNavigationBar: const RyokouNavBar(current: NavTab.beranda),
       body: ListView(
@@ -163,14 +163,14 @@ class BerandaScreen extends StatelessWidget {
           const SizedBox(height: 22),
 
           // 3. Jaminan Kualitas Unit RYOKOU
-          _judulBagian('Jaminan Kualitas Unit RYOKOU'),
+          _judulBagian(context, 'Jaminan Kualitas Unit RYOKOU'),
           const SizedBox(height: 12),
           Container(
             padding: const EdgeInsets.all(16),
             decoration: BoxDecoration(
-              color: Colors.white,
+              color: AppColors.surface(context),
               borderRadius: BorderRadius.circular(18),
-              border: Border.all(color: AppColors.cardBorder),
+              border: Border.all(color: AppColors.line(context)),
               boxShadow: const [
                 BoxShadow(
                   color: Color(0x0A000000),
@@ -187,12 +187,12 @@ class BerandaScreen extends StatelessWidget {
                   height: 34,
                   decoration: BoxDecoration(
                     shape: BoxShape.circle,
-                    border: Border.all(color: AppColors.primary, width: 1.8),
+                    border: Border.all(color: AppColors.accent(context), width: 1.8),
                   ),
-                  child: const Icon(
+                  child: Icon(
                     Icons.check_rounded,
                     size: 20,
-                    color: AppColors.primary,
+                    color: AppColors.accent(context),
                   ),
                 ),
                 const SizedBox(width: 14),
@@ -200,23 +200,23 @@ class BerandaScreen extends StatelessWidget {
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
-                      const Text(
+                      Text(
                         'Standar Kualitas & Perawatan Unit',
                         style: TextStyle(
                           fontSize: 14.5,
                           fontWeight: FontWeight.w700,
-                          color: AppColors.textTitle,
+                          color: AppColors.title(context),
                         ),
                       ),
                       const SizedBox(height: 6),
-                      const Text(
+                      Text(
                         'Setiap unit motor RYOKOU rutin diservis berkala, '
                         'dicek tekanan ban, rem, serta kelistrikan sebelum '
                         'diserahkan.',
                         style: TextStyle(
                           fontSize: 12.5,
                           height: 1.5,
-                          color: Color(0xFF5A6570),
+                          color: AppColors.sub(context),
                         ),
                       ),
                     ],
@@ -230,17 +230,17 @@ class BerandaScreen extends StatelessWidget {
           // 4. Rekomendasi Motor (Vario 125 & Honda Beat Deluxe)
           Row(
             children: [
-              Expanded(child: _judulBagian('Rekomendasi Motor')),
+              Expanded(child: _judulBagian(context, 'Rekomendasi Motor')),
               GestureDetector(
                 onTap: () => Navigator.of(
                   context,
                 ).pushReplacementNamed(NavTab.produk.route),
-                child: const Text(
+                child: Text(
                   'Lihat Semua >',
                   style: TextStyle(
                     fontSize: 12,
                     fontWeight: FontWeight.w700,
-                    color: AppColors.primary,
+                    color: AppColors.accent(context),
                   ),
                 ),
               ),
@@ -259,24 +259,24 @@ class BerandaScreen extends StatelessWidget {
     );
   }
 
-  static Widget _judulBagian(String teks) {
+  static Widget _judulBagian(BuildContext context, String teks) {
     return Row(
       children: [
         Container(
           width: 4,
           height: 18,
           decoration: BoxDecoration(
-            color: AppColors.primary,
+            color: AppColors.accent(context),
             borderRadius: BorderRadius.circular(4),
           ),
         ),
         const SizedBox(width: 8),
         Text(
           teks,
-          style: const TextStyle(
+          style: TextStyle(
             fontWeight: FontWeight.w800,
             fontSize: 15,
-            color: AppColors.textTitle,
+            color: AppColors.title(context),
           ),
         ),
       ],

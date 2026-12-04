@@ -22,14 +22,14 @@ class RyokouTopBar extends StatelessWidget implements PreferredSizeWidget {
 
     return AppBar(
       automaticallyImplyLeading: false,
-      backgroundColor: Colors.white,
+      backgroundColor: AppColors.surface(context),
       surfaceTintColor: Colors.transparent,
       elevation: 0,
       scrolledUnderElevation: 0,
       toolbarHeight: 64,
       titleSpacing: 16,
-      shape: const Border(
-        bottom: BorderSide(color: AppColors.border, width: 0.5),
+      shape: Border(
+        bottom: BorderSide(color: AppColors.line(context), width: 0.5),
       ),
       title: Row(
         children: [
@@ -45,11 +45,11 @@ class RyokouTopBar extends StatelessWidget implements PreferredSizeWidget {
               title,
               maxLines: 1,
               overflow: TextOverflow.ellipsis,
-              style: const TextStyle(
+              style: TextStyle(
                 fontSize: 14,
                 fontWeight: FontWeight.w600,
                 letterSpacing: 0.3,
-                color: AppColors.primary,
+                color: AppColors.accent(context),
               ),
             ),
           ),
@@ -104,10 +104,10 @@ class _TombolNotifikasi extends StatelessWidget {
           icon: Stack(
             clipBehavior: Clip.none,
             children: [
-              const Icon(
+              Icon(
                 Icons.notifications_none_rounded,
                 size: 26,
-                color: AppColors.profilText,
+                color: AppColors.title(context),
               ),
               if (jumlah > 0)
                 Positioned(

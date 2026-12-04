@@ -47,16 +47,22 @@ class _RyokouAppState extends State<RyokouApp> {
   void initState() {
     super.initState();
     bahasaAktif.addListener(_bahasaBerubah);
+    modeGelap.addListener(_temaBerubah);
   }
 
   @override
   void dispose() {
     bahasaAktif.removeListener(_bahasaBerubah);
+    modeGelap.removeListener(_temaBerubah);
     super.dispose();
   }
 
   void _bahasaBerubah() {
     if (mounted) bangunUlangSemua(context);
+  }
+
+  void _temaBerubah() {
+    if (mounted) setState(() {});
   }
 
   /// Memilih halaman untuk sebuah route, sudah termasuk pengecekan role.
@@ -91,10 +97,33 @@ class _RyokouAppState extends State<RyokouApp> {
     return MaterialApp(
       title: 'RYOKOU',
       debugShowCheckedModeBanner: false,
+      themeMode: modeGelap.value ? ThemeMode.dark : ThemeMode.light,
       theme: ThemeData(
         useMaterial3: true,
-        scaffoldBackgroundColor: Colors.white,
-        colorScheme: ColorScheme.fromSeed(seedColor: AppColors.primary),
+        brightness: Brightness.light,
+        scaffoldBackgroundColor: AppColors.pageBg,
+        colorScheme: ColorScheme.fromSeed(
+          seedColor: AppColors.primary,
+          brightness: Brightness.light,
+        ),
+      ),
+      darkTheme: ThemeData(
+        useMaterial3: true,
+        brightness: Brightness.dark,
+        scaffoldBackgroundColor: AppColors.darkPageBg,
+        cardColor: AppColors.darkSurface,
+        dividerColor: AppColors.darkBorder,
+        colorScheme: ColorScheme.fromSeed(
+          seedColor: AppColors.darkPrimary,
+          brightness: Brightness.dark,
+          surface: AppColors.darkSurface,
+        ),
+        appBarTheme: const AppBarTheme(
+          backgroundColor: AppColors.darkSurface,
+          foregroundColor: AppColors.darkText,
+          surfaceTintColor: Colors.transparent,
+        ),
+
       ),
       home: const SplashScreen(),
       onGenerateRoute: (settings) {

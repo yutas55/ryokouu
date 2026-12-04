@@ -51,7 +51,10 @@ String _terjemah(String s) {
   }
 
   // 5. Tanggal: "14 Okt 2024" -> "14 Oct 2024".
-  return _bulan(s);
+  final denganBulan = _bulan(s);
+
+  // 6. Terjemahan otomatis berbasis kata/frasa jika teks baru belum ada di kamus.
+  return _terjemahOtomatis(denganBulan);
 }
 
 final RegExp _reTanggal = RegExp(
@@ -572,10 +575,8 @@ const Map<String, String> _en = {
   'Pengingat ketersediaan dimatikan': 'Availability reminder turned off',
   'Jadwal Sewa': 'Rental Schedule',
   'Tanggal Ambil': 'Pick-up Date',
-  'Durasi Sewa': 'Rental Duration',
   'Dihitung per 24 jam': 'Counted per 24 hours',
   'Jam Pengambilan': 'Pick-up Time',
-  'Lokasi Pertemuan': 'Meeting Location',
   'Lokasi': 'Location',
   'Antar Gratis': 'Free Delivery',
   'Pilih Lokasi Di Peta': 'Pick Location on Map',
@@ -644,4 +645,165 @@ const Map<String, String> _en = {
   'Kembali': 'Back',
   'Tidak ada notifikasi': 'No notifications',
   'Coba pilih tanggal lain.': 'Try choosing another date.',
+  'Sewa Motor Harian Hemat dan\nCepat di Malang & Batu': 'Affordable & Fast Daily Motorcycle\nRental in Malang & Batu',
+  'Jelajahi Batu, dan Malang tanpa ribet. Unit terawat servis rutin, garansi tepat waktu, serta disediakan ': 'Explore Batu and Malang hassle-free. Regularly serviced units, on-time guarantee, plus ',
+  'Helm & Jas Hujan!': 'Helmets & Raincoats!',
+  'Gratis Antar untuk daerah kota\nMalang & Batu': 'Free Delivery for Malang &\nBatu City Area',
+  'Jaminan Kualitas Unit RYOKOU': 'RYOKOU Unit Quality Guarantee',
+  'Standar Kualitas & Perawatan Unit': 'Unit Quality & Maintenance Standards',
+  'Setiap unit motor RYOKOU rutin diservis berkala, dicek tekanan ban, rem, serta kelistrikan sebelum diserahkan.': 'Every RYOKOU motorcycle is regularly serviced, with tire pressure, brakes, and electrical systems checked before handover.',
+  'HARGA SEWA': 'RENTAL PRICE',
+  'Lihat Unit': 'View Unit',
+  'Cari merek, nama motor, dsb': 'Search brand, motorcycle name, etc.',
+  'Semua Unit': 'All Units',
+  'Motor tidak ditemukan': 'Motorcycle not found',
+  'Reset Pencarian': 'Reset Search',
+  'DETAIL PENYEWAAN': 'RENTAL DETAILS',
+  'UNIT MOTOR': 'MOTORCYCLE UNIT',
+  'Durasi Sewa': 'Rental Duration',
+  'Lokasi Pertemuan': 'Meeting Location',
+  'Lokasi Pertemuan / Antar': 'Meeting / Delivery Location',
+  'Lokasi Pengembalian': 'Return Location',
+  'Ubah Lokasi': 'Change Location',
+  'Ubah Lokasi Pengembalian': 'Change Return Location',
+  'Lokasi pengembalian bisa diubah jika waktu penyewaan kurang dari 4 jam.': 'Return location can be changed if the remaining rental time is less than 4 hours.',
+  'Detail Cek Unit': 'Unit Check Details',
+  'Checklist Kondisi Fisik': 'Physical Condition Checklist',
+  'Foto Kondisi Motor': 'Motorcycle Condition Photos',
+  'Keterangan Kondisi': 'Condition Notes',
+  'Simpan Hasil Cek Unit': 'Save Unit Check Result',
+  'Konfirmasi Jaminan Lengkap': 'Confirm Complete Guarantee',
+  'Konfirmasi Penyerahan Unit': 'Confirm Unit Handover',
+  'Konfirmasi\nPembayaran': 'Payment\nConfirmation',
+  'Pembayaran Berhasil Disimpan': 'Payment Saved Successfully',
+  'Transaksi tunai telah tercatat ke dalam sistem.': 'Cash transaction has been recorded in the system.',
+  'RINCIAN PEMBAYARAN': 'PAYMENT DETAILS',
+  'Kembali ke Pembayaran': 'Back to Payment',
+  'Detail Riwayat Penyewaan': 'Rental History Details',
+  'Informasi Penyewa': 'Renter Information',
+  'Jadwal & Lokasi Sewa': 'Rental Schedule & Location',
+  'Rincian Pembayaran & Denda': 'Payment & Fine Breakdown',
+  'Kembali ke Riwayat': 'Back to History',
 };
+
+// =====================================================================
+//  TERJEMAHAN OTOMATIS (untuk teks baru yang belum ada di kamus)
+// =====================================================================
+
+const Map<String, String> _kamusKata = {
+  'sewa': 'rent',
+  'menyewa': 'renting',
+  'penyewaan': 'rental',
+  'penyewa': 'renter',
+  'motor': 'motorcycle',
+  'unit': 'unit',
+  'harian': 'daily',
+  'hemat': 'affordable',
+  'cepat': 'fast',
+  'dan': 'and',
+  'atau': 'or',
+  'di': 'in',
+  'ke': 'to',
+  'dari': 'from',
+  'untuk': 'for',
+  'yang': 'that',
+  'dengan': 'with',
+  'tanpa': 'without',
+  'sudah': 'already',
+  'belum': 'not yet',
+  'tidak': 'no',
+  'bisa': 'can',
+  'dapat': 'can',
+  'wajib': 'required',
+  'harus': 'must',
+  'silakan': 'please',
+  'harap': 'please',
+  'pilih': 'select',
+  'cari': 'search',
+  'lihat': 'view',
+  'ubah': 'change',
+  'simpan': 'save',
+  'hapus': 'delete',
+  'batal': 'cancel',
+  'tutup': 'close',
+  'kembali': 'back',
+  'lanjut': 'continue',
+  'selesai': 'completed',
+  'berhasil': 'successful',
+  'gagal': 'failed',
+  'konfirmasi': 'confirm',
+  'pembayaran': 'payment',
+  'bayar': 'pay',
+  'tagihan': 'bill',
+  'denda': 'fine',
+  'total': 'total',
+  'harga': 'price',
+  'tarif': 'rate',
+  'hari': 'day',
+  'jam': 'hour',
+  'tanggal': 'date',
+  'waktu': 'time',
+  'lokasi': 'location',
+  'pertemuan': 'meeting',
+  'pengambilan': 'pickup',
+  'pengembalian': 'return',
+  'jaminan': 'guarantee',
+  'riwayat': 'history',
+  'pemesanan': 'booking',
+  'notifikasi': 'notifications',
+  'profil': 'profile',
+  'beranda': 'home',
+  'produk': 'products',
+  'masuk': 'login',
+  'daftar': 'register',
+  'keluar': 'logout',
+  'akun': 'account',
+  'nama': 'name',
+  'email': 'email',
+  'telepon': 'phone',
+  'sandi': 'password',
+  'status': 'status',
+  'tersedia': 'available',
+  'disewa': 'rented',
+  'perbaikan': 'maintenance',
+  'gratis': 'free',
+  'antar': 'delivery',
+  'lengkap': 'complete',
+  'lunas': 'paid',
+  'tunai': 'cash',
+  'kembalian': 'change',
+  'catatan': 'notes',
+  'kondisi': 'condition',
+  'fisik': 'physical',
+  'foto': 'photo',
+  'baru': 'new',
+  'lama': 'old',
+  'semua': 'all',
+  'kosong': 'empty',
+  'mode': 'mode',
+  'gelap': 'dark',
+  'bahasa': 'language',
+  'aplikasi': 'app',
+  'pengaturan': 'settings',
+  'bantuan': 'help',
+};
+
+String _terjemahOtomatis(String input) {
+  final reKata = RegExp(r'[A-Za-zÀ-ÿ]+');
+  var adaYangBerubah = false;
+  final hasil = input.replaceAllMapped(reKata, (m) {
+    final asli = m[0]!;
+    final rendah = asli.toLowerCase();
+    final terjemah = _kamusKata[rendah];
+    if (terjemah == null) return asli;
+    adaYangBerubah = true;
+    if (asli == asli.toUpperCase() && asli.length > 1) {
+      return terjemah.toUpperCase();
+    }
+    if (asli[0] == asli[0].toUpperCase()) {
+      return terjemah[0].toUpperCase() + terjemah.substring(1);
+    }
+    return terjemah;
+  });
+  return adaYangBerubah ? hasil : input;
+}

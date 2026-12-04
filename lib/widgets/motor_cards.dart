@@ -6,11 +6,11 @@ import '../models/motor.dart';
 import '../theme/app_colors.dart';
 import 'common_widgets.dart';
 
-BoxDecoration _dekorasiKartu() {
+BoxDecoration _dekorasiKartu(BuildContext context) {
   return BoxDecoration(
-    color: Colors.white,
+    color: AppColors.surface(context),
     borderRadius: BorderRadius.circular(14),
-    border: Border.all(color: AppColors.cardBorder),
+    border: Border.all(color: AppColors.line(context)),
     boxShadow: const [
       BoxShadow(
         color: Color(0x0F000000),
@@ -42,14 +42,14 @@ class _Harga extends StatelessWidget {
             style: TextStyle(
               fontSize: ukuran,
               fontWeight: FontWeight.w700,
-              color: AppColors.textTitle,
+              color: AppColors.title(context),
             ),
           ),
           Text(
             '/hari',
             style: TextStyle(
               fontSize: ukuran * 0.72,
-              color: AppColors.textMuted,
+              color: AppColors.sub(context),
             ),
           ),
         ],
@@ -70,7 +70,7 @@ class MotorListCard extends StatelessWidget {
       onTap: () => bukaDetailMotor(context, motor),
       child: Container(
         padding: const EdgeInsets.all(12),
-        decoration: _dekorasiKartu(),
+        decoration: _dekorasiKartu(context),
         child: Row(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
@@ -99,10 +99,10 @@ class MotorListCard extends StatelessWidget {
                     motor.nama,
                     maxLines: 2,
                     overflow: TextOverflow.ellipsis,
-                    style: const TextStyle(
+                    style: TextStyle(
                       fontSize: 16,
                       fontWeight: FontWeight.w700,
-                      color: AppColors.textTitle,
+                      color: AppColors.title(context),
                     ),
                   ),
                   const SizedBox(height: 4),
@@ -126,7 +126,7 @@ class MotorListCard extends StatelessWidget {
                       MotorButton(
                         status: motor.status,
                         label: 'Lihat Unit',
-                        color: AppColors.primary,
+                        color: AppColors.accentBtn(context),
                         onPressed: () => bukaDetailMotor(context, motor),
                       ),
                     ],
@@ -153,7 +153,7 @@ class MotorGridCard extends StatelessWidget {
       onTap: () => bukaDetailMotor(context, motor),
       child: Container(
         padding: const EdgeInsets.all(12),
-        decoration: _dekorasiKartu(),
+        decoration: _dekorasiKartu(context),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
@@ -173,10 +173,10 @@ class MotorGridCard extends StatelessWidget {
               motor.nama,
               maxLines: 2,
               overflow: TextOverflow.ellipsis,
-              style: const TextStyle(
+              style: TextStyle(
                 fontSize: 15,
                 fontWeight: FontWeight.w700,
-                color: AppColors.textTitle,
+                color: AppColors.title(context),
               ),
             ),
             const SizedBox(height: 4),
