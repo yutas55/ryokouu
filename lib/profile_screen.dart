@@ -230,7 +230,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
                 const SizedBox(height: 16),
 
                 // Email
-                _label('Alamat Email'),
+                _label('Email'),
                 TextFormField(
                   key: _emailKey,
                   controller: _emailC,

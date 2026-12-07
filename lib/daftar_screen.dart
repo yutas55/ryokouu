@@ -673,7 +673,7 @@ class _DaftarScreenState extends State<DaftarScreen> {
         ),
         const SizedBox(height: 10),
         const Text(
-          'Masukkan Alamat Email\nAnda',
+          'Masukkan Email\nAnda',
           style: TextStyle(
             fontSize: 22,
             height: 1.2,
@@ -704,7 +704,7 @@ class _DaftarScreenState extends State<DaftarScreen> {
                       children: [
                         const Expanded(
                           child: Text(
-                            'Alamat Email Utama',
+                            'Email Utama',
                             style: TextStyle(
                               fontSize: 14.5,
                               fontWeight: FontWeight.w700,
@@ -1124,7 +1124,7 @@ class _DialogRingkasan extends StatelessWidget {
                   ),
                 ),
                 const Divider(height: 1, color: AppColors.divider),
-                _baris('Alamat Email', Text(email, textAlign: TextAlign.right, style: _nilai)),
+                _baris('Email', Text(email, textAlign: TextAlign.right, style: _nilai)),
               ],
             ),
           ),

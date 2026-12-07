@@ -131,7 +131,7 @@ class _MasukScreenState extends State<MasukScreen> {
                   ),
                 ),
                 const SizedBox(height: 24),
-                const AuthLabel('Alamat Email'),
+                const AuthLabel('Email'),
                 TextFormField(
                   controller: _emailC,
                   keyboardType: TextInputType.emailAddress,

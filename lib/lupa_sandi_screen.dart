@@ -210,7 +210,7 @@ class _LupaSandiScreenState extends State<LupaSandiScreen> {
           eyebrow: 'LANGKAH 1 • VERIFIKASI',
           judul: 'Lupa Kata Sandi?',
           subjudul:
-              'Masukkan alamat email yang terdaftar pada akun RYOKOU kamu. Kami akan mengirimkan kode verifikasi (OTP) untuk mengatur ulang sandi.',
+              'Masukkan email yang terdaftar pada akun RYOKOU kamu. Kami akan mengirimkan kode verifikasi (OTP) untuk mengatur ulang sandi.',
         ),
         const SizedBox(height: 28),
         Form(
@@ -222,7 +222,7 @@ class _LupaSandiScreenState extends State<LupaSandiScreen> {
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.stretch,
                   children: [
-                    const AuthLabel('Alamat Email Terdaftar'),
+                    const AuthLabel('Email Terdaftar'),
                     TextFormField(
                       controller: _emailC,
                       keyboardType: TextInputType.emailAddress,
