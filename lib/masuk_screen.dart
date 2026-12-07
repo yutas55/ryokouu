@@ -6,8 +6,7 @@ import 'theme/app_colors.dart';
 import 'widgets/auth_widgets.dart';
 import 'widgets/navbar.dart';
 
-/// Halaman Masuk (login).
-/// [kembaliKe]: route tujuan setelah berhasil masuk (default: Beranda).
+/// Halaman Masuk (login) sesuai desain terbaru.
 class MasukScreen extends StatefulWidget {
   final String? kembaliKe;
   const MasukScreen({super.key, this.kembaliKe});
@@ -47,9 +46,8 @@ class _MasukScreenState extends State<MasukScreen> {
     }
   }
 
-  void _keDaftar() => Navigator.of(
-    context,
-  ).pushReplacementNamed(AuthRoutes.daftar);
+  void _keDaftar() =>
+      Navigator.of(context).pushReplacementNamed(AuthRoutes.daftar);
 
   void _keBerandaTamu() => Navigator.of(
     context,
@@ -86,10 +84,15 @@ class _MasukScreenState extends State<MasukScreen> {
   Widget build(BuildContext context) {
     return AuthScaffold(
       title: 'Form Masuk',
+      modeLoginGelap: true,
       onBack: _kembali,
       bawah: Column(
         children: [
-          AuthLinkRow(awalan: 'Belum punya akun?', tautan: 'Daftar', onTap: _keDaftar),
+          AuthLinkRow(
+            awalan: 'Belum punya akun?',
+            tautan: 'Daftar',
+            onTap: _keDaftar,
+          ),
           AuthLinkRow(
             awalan: 'Ntar ajadeh, mau liat unit nya dulu.',
             tautan: 'Beranda',
@@ -98,74 +101,100 @@ class _MasukScreenState extends State<MasukScreen> {
         ],
       ),
       children: [
-        const AuthHeader(
-          leading: AuthLogoBox(),
-          judul: 'Selamat Datang Kembali!',
-          subjudul: 'Masuk ke akun RYOKOU untuk melanjutkan perjalanan seru di Malang & Batu.',
-        ),
-        const SizedBox(height: 28),
-        Form(
-          key: _form,
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.stretch,
-            children: [
-              const AuthLabel('Alamat Email'),
-              TextFormField(
-                controller: _emailC,
-                keyboardType: TextInputType.emailAddress,
-                textInputAction: TextInputAction.next,
-                autocorrect: false,
-                enableSuggestions: false,
-                autofillHints: const [AutofillHints.email],
-                autovalidateMode: AutovalidateMode.onUserInteraction,
-                style: authTeksInput,
-                validator: AuthService.validasiEmail,
-                onChanged: (_) {
-                  if (_galat != null) setState(() => _galat = null);
-                },
-                onFieldSubmitted: (_) => _sandiF.requestFocus(),
-                decoration: authDeco(
-                  hint: 'contoh@email.com',
-                  ikon: Icons.mail_outline_rounded,
-                ),
-              ),
-              const SizedBox(height: 20),
-              const AuthLabel('Kata Sandi'),
-              AuthPasswordField(
-                controller: _sandiC,
-                focusNode: _sandiF,
-                hint: 'Masukkan kata sandi',
-                validator: AuthService.validasiSandi,
-                onChanged: (_) {
-                  if (_galat != null) setState(() => _galat = null);
-                },
-                onFieldSubmitted: (_) => _masuk(),
-              ),
-              Align(
-                alignment: Alignment.centerRight,
-                child: TextButton(
-                  onPressed: _keLupaSandi,
-                  style: TextButton.styleFrom(
-                    foregroundColor: AppColors.primary,
-                    padding: const EdgeInsets.symmetric(horizontal: 4, vertical: 8),
-                  ),
-                  child: const Text(
-                    'Lupa Password?',
-                    style: TextStyle(fontSize: 14, fontWeight: FontWeight.w700),
+        const SizedBox(height: 16),
+        AuthCard(
+          padding: const EdgeInsets.fromLTRB(20, 26, 20, 24),
+          child: Form(
+            key: _form,
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                const Center(child: AuthLogoBox()),
+                const SizedBox(height: 16),
+                const Text(
+                  'Selamat Datang Kembali!',
+                  textAlign: TextAlign.center,
+                  style: TextStyle(
+                    fontSize: 22,
+                    fontWeight: FontWeight.w800,
+                    color: AppColors.profilText,
                   ),
                 ),
-              ),
-              if (_galat != null) ...[
-                const SizedBox(height: 4),
-                AuthGalat(_galat!),
+                const SizedBox(height: 6),
+                const Text(
+                  'Masuk ke akun RYOKOU untuk melanjutkan perjalanan seru di Malang & Batu.',
+                  textAlign: TextAlign.center,
+                  style: TextStyle(
+                    fontSize: 13.5,
+                    height: 1.45,
+                    color: AppColors.profilSubtext,
+                  ),
+                ),
+                const SizedBox(height: 24),
+                const AuthLabel('Alamat Email'),
+                TextFormField(
+                  controller: _emailC,
+                  keyboardType: TextInputType.emailAddress,
+                  textInputAction: TextInputAction.next,
+                  autocorrect: false,
+                  enableSuggestions: false,
+                  autofillHints: const [AutofillHints.email],
+                  autovalidateMode: AutovalidateMode.onUserInteraction,
+                  style: authTeksInput,
+                  validator: AuthService.validasiEmail,
+                  onChanged: (_) {
+                    if (_galat != null) setState(() => _galat = null);
+                  },
+                  onFieldSubmitted: (_) => _sandiF.requestFocus(),
+                  decoration: authDeco(
+                    hint: 'contoh@email.com',
+                    ikon: Icons.mail_outline_rounded,
+                  ),
+                ),
+                const SizedBox(height: 18),
+                const AuthLabel('Kata Sandi'),
+                AuthPasswordField(
+                  controller: _sandiC,
+                  focusNode: _sandiF,
+                  hint: 'Masukkan kata sandi',
+                  validator: AuthService.validasiSandi,
+                  onChanged: (_) {
+                    if (_galat != null) setState(() => _galat = null);
+                  },
+                  onFieldSubmitted: (_) => _masuk(),
+                ),
+                Align(
+                  alignment: Alignment.centerRight,
+                  child: TextButton(
+                    onPressed: _keLupaSandi,
+                    style: TextButton.styleFrom(
+                      foregroundColor: AppColors.primary,
+                      padding: const EdgeInsets.symmetric(
+                        horizontal: 4,
+                        vertical: 8,
+                      ),
+                    ),
+                    child: const Text(
+                      'Lupa Password?',
+                      style: TextStyle(
+                        fontSize: 13.5,
+                        fontWeight: FontWeight.w700,
+                      ),
+                    ),
+                  ),
+                ),
+                if (_galat != null) ...[
+                  const SizedBox(height: 4),
+                  AuthGalat(_galat!),
+                ],
+                const SizedBox(height: 12),
+                AuthButton(
+                  label: 'Masuk ke Akun',
+                  onPressed: _masuk,
+                  loading: _loading,
+                ),
               ],
-              const SizedBox(height: 18),
-              AuthButton(
-                label: 'Masuk ke Akun',
-                onPressed: _masuk,
-                loading: _loading,
-              ),
-            ],
+            ),
           ),
         ),
       ],

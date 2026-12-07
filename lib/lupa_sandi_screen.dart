@@ -218,30 +218,40 @@ class _LupaSandiScreenState extends State<LupaSandiScreen> {
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
-              const AuthLabel('Alamat Email Terdaftar'),
-              TextFormField(
-                controller: _emailC,
-                keyboardType: TextInputType.emailAddress,
-                textInputAction: TextInputAction.done,
-                autocorrect: false,
-                enableSuggestions: false,
-                autovalidateMode: AutovalidateMode.onUserInteraction,
-                style: authTeksInput,
-                validator: (v) => AuthService.validasiEmail(v) ?? _emailGalat,
-                onChanged: (_) {
-                  if (_emailGalat != null) setState(() => _emailGalat = null);
-                },
-                onFieldSubmitted: (_) => _kirimOtp(),
-                decoration: authDeco(
-                  hint: 'contoh: budi@gmail.com',
-                  ikon: Icons.mail_outline_rounded,
+              AuthCard(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  children: [
+                    const AuthLabel('Alamat Email Terdaftar'),
+                    TextFormField(
+                      controller: _emailC,
+                      keyboardType: TextInputType.emailAddress,
+                      textInputAction: TextInputAction.done,
+                      autocorrect: false,
+                      enableSuggestions: false,
+                      autovalidateMode: AutovalidateMode.onUserInteraction,
+                      style: authTeksInput,
+                      validator: (v) =>
+                          AuthService.validasiEmail(v) ?? _emailGalat,
+                      onChanged: (_) {
+                        if (_emailGalat != null) {
+                          setState(() => _emailGalat = null);
+                        }
+                      },
+                      onFieldSubmitted: (_) => _kirimOtp(),
+                      decoration: authDeco(
+                        hint: 'contoh: budi@gmail.com',
+                        ikon: Icons.mail_outline_rounded,
+                      ),
+                    ),
+                    const SizedBox(height: 12),
+                    const AuthInfoRow(
+                      'Pastikan email aktif dan dapat menerima pesan masuk dari RYOKOU ID.',
+                    ),
+                  ],
                 ),
               ),
-              const SizedBox(height: 12),
-              const AuthInfoRow(
-                'Pastikan email aktif dan dapat menerima pesan kode masuk dari RYOKOU ID.',
-              ),
-              const SizedBox(height: 28),
+              const SizedBox(height: 20),
               AuthButton(label: 'Kirim Kode OTP', onPressed: _kirimOtp),
             ],
           ),
@@ -449,8 +459,9 @@ class _LupaSandiScreenState extends State<LupaSandiScreen> {
               'Kata sandi baru kamu harus berbeda dari kata sandi yang pernah digunakan sebelumnya.',
         ),
         const SizedBox(height: 28),
-        Form(
-          key: _form3,
+        AuthCard(
+          child: Form(
+            key: _form3,
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
@@ -489,6 +500,7 @@ class _LupaSandiScreenState extends State<LupaSandiScreen> {
                 loading: _loading,
               ),
             ],
+          ),
           ),
         ),
       ],

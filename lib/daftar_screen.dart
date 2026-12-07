@@ -15,7 +15,8 @@ class _OpsiStatus {
 
 const _opsiStatus = <_OpsiStatus>[
   _OpsiStatus('Turis / Wisatawan', Icons.explore_outlined),
-  _OpsiStatus('Mahasiswa', Icons.school_outlined),
+  _OpsiStatus('Mahasiswa / Pelajar', Icons.school_outlined),
+  _OpsiStatus('Pekerja / Karyawan', Icons.work_outline_rounded),
   _OpsiStatus('Warga Lokal', Icons.home_outlined),
 ];
 
@@ -26,8 +27,7 @@ IconData _ikonStatus(String? label) => _opsiStatus
     )
     .ikon;
 
-/// Form Pendaftaran 3 langkah:
-///  1) nama + status + kata sandi  2) nomor telepon  3) email + persetujuan.
+/// Form Pendaftaran 3 langkah sesuai desain terbaru.
 class DaftarScreen extends StatefulWidget {
   const DaftarScreen({super.key});
 
@@ -49,7 +49,7 @@ class _DaftarScreenState extends State<DaftarScreen> {
   String? _status;
   bool _setuju = false;
   bool _setujuGalat = false;
-  String? _emailGalat; // mis. "Email sudah terdaftar"
+  String? _emailGalat;
   bool _loading = false;
 
   @override
@@ -200,10 +200,39 @@ class _DaftarScreenState extends State<DaftarScreen> {
     return AuthScaffold(
       key: const ValueKey('daftar-1'),
       title: 'Form Pendaftaran',
-      langkah: 1,
+      progressWidget: Column(
+        children: [
+          const Row(
+            mainAxisAlignment: MainAxisAlignment.spaceBetween,
+            children: [
+              Text(
+                'Langkah 1 dari 3',
+                style: TextStyle(
+                  fontSize: 11.5,
+                  fontWeight: FontWeight.w700,
+                  color: AppColors.primary,
+                ),
+              ),
+              Text(
+                'Data Diri',
+                style: TextStyle(
+                  fontSize: 11.5,
+                  color: AppColors.profilSubtext,
+                ),
+              ),
+            ],
+          ),
+          const SizedBox(height: 6),
+          const AuthStepBar(total: 3, aktif: 1),
+        ],
+      ),
       bawah: Column(
         children: [
-          AuthLinkRow(awalan: 'Sudah punya akun?', tautan: 'Masuk', onTap: _keMasuk),
+          AuthLinkRow(
+            awalan: 'Sudah punya akun?',
+            tautan: 'Masuk',
+            onTap: _keMasuk,
+          ),
           AuthLinkRow(
             awalan: 'Skip dulu deh loginnya',
             tautan: 'Beranda',
@@ -212,78 +241,130 @@ class _DaftarScreenState extends State<DaftarScreen> {
         ],
       ),
       children: [
-        const AuthHeader(
-          leading: AuthLogoBox(),
-          judul: 'Selamat Datang di RYOKOU!',
-          subjudul: 'Mari buat akun perjalananmu menjelajahi sejuknya Malang & Batu.',
-        ),
-        const SizedBox(height: 28),
-        Form(
-          key: _form1,
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              const AuthLabel('Nama Lengkap', catatan: '(Sesuai KTP)'),
-              TextFormField(
-                controller: _namaC,
-                textCapitalization: TextCapitalization.words,
-                keyboardType: TextInputType.name,
-                textInputAction: TextInputAction.next,
-                autovalidateMode: AutovalidateMode.onUserInteraction,
-                style: authTeksInput,
-                validator: AuthService.validasiNama,
-                decoration: authDeco(
-                  hint: 'Contoh: Budi Pratama Nugraha',
-                  ikon: Icons.person_outline_rounded,
-                ),
+        // Banner Selamat Datang Teal Gelap
+        Container(
+          padding: const EdgeInsets.all(18),
+          decoration: BoxDecoration(
+            gradient: const LinearGradient(
+              begin: Alignment.topLeft,
+              end: Alignment.bottomRight,
+              colors: [Color(0xFF0E4752), Color(0xFF06323B)],
+            ),
+            borderRadius: BorderRadius.circular(20),
+            boxShadow: const [
+              BoxShadow(
+                color: Color(0x1F06323B),
+                blurRadius: 14,
+                offset: Offset(0, 6),
               ),
-              const SizedBox(height: 22),
-              const AuthLabel('Kamu sebagai apa di Malang/Batu'),
-              DropdownButtonFormField<String>(
-                value: _status,
-                isExpanded: true,
-                borderRadius: BorderRadius.circular(16),
-                icon: const Icon(Icons.keyboard_arrow_down_rounded),
-                autovalidateMode: AutovalidateMode.onUserInteraction,
-                style: authTeksInput,
-                hint: const Text(
-                  'Pilih status kamu',
-                  style: TextStyle(fontSize: 15, color: AppColors.hint),
-                ),
-                decoration: authDeco(hint: '', ikon: Icons.work_outline_rounded),
-                validator: (v) =>
-                    v == null ? 'Pilih status kamu terlebih dahulu' : null,
-                onChanged: (v) => setState(() => _status = v),
-                items: [
-                  for (final o in _opsiStatus)
-                    DropdownMenuItem(
-                      value: o.label,
-                      child: Row(
-                        children: [
-                          Icon(o.ikon, size: 20, color: AppColors.primary),
-                          const SizedBox(width: 10),
-                          Text(o.label),
-                        ],
+            ],
+          ),
+          child: const Row(
+            children: [
+              AuthLogoBox(),
+              SizedBox(width: 14),
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(
+                      'Selamat Datang di\nRYOKOU!',
+                      style: TextStyle(
+                        fontSize: 18,
+                        height: 1.2,
+                        fontWeight: FontWeight.w800,
+                        color: Colors.white,
                       ),
                     ),
-                ],
+                    SizedBox(height: 6),
+                    Text(
+                      'Mari buat akun perjalananmu menjelajahi sejuknya Malang & Batu.',
+                      style: TextStyle(
+                        fontSize: 12,
+                        height: 1.35,
+                        color: Colors.white70,
+                      ),
+                    ),
+                  ],
+                ),
               ),
-              const SizedBox(height: 10),
-              const AuthInfoRow(
-                'Mohon isi sesuai status kamu untuk memudahkan proses pendataan di Ryokou',
-              ),
-              const SizedBox(height: 22),
-              const AuthLabel('Kata Sandi'),
-              AuthPasswordField(
-                controller: _sandiC,
-                hint: 'Minimal 8 karakter',
-                validator: AuthService.validasiSandi,
-                textInputAction: TextInputAction.done,
-                onFieldSubmitted: (_) => _lanjut1(),
-              ),
-              const SizedBox(height: 28),
-              AuthButton(label: 'Lanjut ke Halaman Berikutnya', onPressed: _lanjut1),
             ],
+          ),
+        ),
+        const SizedBox(height: 16),
+
+        // Kartu Putih Form Langkah 1
+        AuthCard(
+          child: Form(
+            key: _form1,
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                const AuthLabel('Nama Lengkap', catatan: '(Sesuai KTP)'),
+                TextFormField(
+                  controller: _namaC,
+                  textCapitalization: TextCapitalization.words,
+                  keyboardType: TextInputType.name,
+                  textInputAction: TextInputAction.next,
+                  autovalidateMode: AutovalidateMode.onUserInteraction,
+                  style: authTeksInput,
+                  validator: AuthService.validasiNama,
+                  decoration: authDeco(
+                    hint: 'Contoh: Budi Pratama Nugraha',
+                    ikon: Icons.person_outline_rounded,
+                  ),
+                ),
+                const SizedBox(height: 18),
+                const AuthLabel('Kamu sebagai apa di Malang/Batu'),
+                DropdownButtonFormField<String>(
+                  value: _status,
+                  isExpanded: true,
+                  borderRadius: BorderRadius.circular(16),
+                  icon: const Icon(Icons.keyboard_arrow_down_rounded),
+                  autovalidateMode: AutovalidateMode.onUserInteraction,
+                  style: authTeksInput,
+                  hint: const Text(
+                    'Pilih status kamu',
+                    style: TextStyle(fontSize: 14.5, color: AppColors.hint),
+                  ),
+                  decoration: authDeco(hint: '', ikon: Icons.badge_outlined),
+                  validator: (v) =>
+                      v == null ? 'Pilih status kamu terlebih dahulu' : null,
+                  onChanged: (v) => setState(() => _status = v),
+                  items: [
+                    for (final o in _opsiStatus)
+                      DropdownMenuItem(
+                        value: o.label,
+                        child: Row(
+                          children: [
+                            Icon(o.ikon, size: 20, color: AppColors.primary),
+                            const SizedBox(width: 10),
+                            Text(o.label),
+                          ],
+                        ),
+                      ),
+                  ],
+                ),
+                const SizedBox(height: 10),
+                const AuthInfoRow(
+                  'Mohon isi sesuai status kamu untuk memudahkan proses pendataan di Ryokou',
+                ),
+                const SizedBox(height: 18),
+                const AuthLabel('Kata Sandi'),
+                AuthPasswordField(
+                  controller: _sandiC,
+                  hint: 'Minimal 8 karakter',
+                  validator: AuthService.validasiSandi,
+                  textInputAction: TextInputAction.done,
+                  onFieldSubmitted: (_) => _lanjut1(),
+                ),
+                const SizedBox(height: 22),
+                AuthButton(
+                  label: 'Lanjut ke Halaman Berikutnya',
+                  onPressed: _lanjut1,
+                ),
+              ],
+            ),
           ),
         ),
       ],
@@ -296,55 +377,128 @@ class _DaftarScreenState extends State<DaftarScreen> {
     return AuthScaffold(
       key: const ValueKey('daftar-2'),
       title: 'Form Pendaftaran',
+      rightBadge: '2/3',
       onBack: _kembali,
-      langkah: 2,
+      progressWidget: Column(
+        children: [
+          const AuthStepBar(total: 3, aktif: 2),
+          const SizedBox(height: 6),
+          const Row(
+            mainAxisAlignment: MainAxisAlignment.spaceBetween,
+            children: [
+              Text(
+                '1. Data Diri',
+                style: TextStyle(fontSize: 11, color: AppColors.primary),
+              ),
+              Text(
+                '2. No. Telepon',
+                style: TextStyle(
+                  fontSize: 11,
+                  fontWeight: FontWeight.w700,
+                  color: AppColors.primary,
+                ),
+              ),
+              Text(
+                '3. Verifikasi',
+                style: TextStyle(fontSize: 11, color: AppColors.profilSubtext),
+              ),
+            ],
+          ),
+        ],
+      ),
       children: [
-        const AuthHeader(
-          leading: AuthLogoBox(),
-          judul: 'Yuk kita lanjut !',
-          subjudul:
-              'Masukkan nomor telepon kamu yang aktif agar pihak Ryokou bisa menghubungi anda jika ada sesuatu',
+        const AuthLogoBox(),
+        const SizedBox(height: 14),
+        const Text(
+          'Yuk kita lanjut !',
+          style: TextStyle(
+            fontSize: 22,
+            fontWeight: FontWeight.w800,
+            color: AppColors.profilText,
+          ),
         ),
-        const SizedBox(height: 24),
+        const SizedBox(height: 6),
+        const Text(
+          'Masukkan nomor telepon kamu yang aktif agar pihak Ryokou bisa menghubungi anda jika ada sesuatu',
+          style: TextStyle(
+            fontSize: 13.5,
+            height: 1.45,
+            color: AppColors.profilSubtext,
+          ),
+        ),
+        const SizedBox(height: 18),
         Form(
           key: _form2,
-          child: Container(
-            padding: const EdgeInsets.all(18),
-            decoration: _kartuPutih(),
+          child: AuthCard(
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                const Text(
-                  'Nomor Telepon Terdaftar',
-                  style: TextStyle(
-                    fontSize: 16,
-                    fontWeight: FontWeight.w700,
-                    color: AppColors.profilText,
-                  ),
+                Row(
+                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                  children: [
+                    const Text(
+                      'Nomor Telepon Terdaftar',
+                      style: TextStyle(
+                        fontSize: 15,
+                        fontWeight: FontWeight.w700,
+                        color: AppColors.profilText,
+                      ),
+                    ),
+                    Container(
+                      padding: const EdgeInsets.symmetric(
+                        horizontal: 8,
+                        vertical: 4,
+                      ),
+                      decoration: BoxDecoration(
+                        color: AuthColors.infoBg,
+                        borderRadius: BorderRadius.circular(20),
+                      ),
+                      child: const Row(
+                        mainAxisSize: MainAxisSize.min,
+                        children: [
+                          Icon(
+                            Icons.check_circle_outline_rounded,
+                            size: 13,
+                            color: AppColors.primary,
+                          ),
+                          SizedBox(width: 4),
+                          Text(
+                            'WhatsApp Aktif',
+                            style: TextStyle(
+                              fontSize: 10.5,
+                              fontWeight: FontWeight.w700,
+                              color: AppColors.primary,
+                            ),
+                          ),
+                        ],
+                      ),
+                    ),
+                  ],
                 ),
                 const SizedBox(height: 12),
                 Row(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
                     Container(
-                      height: 56,
-                      padding: const EdgeInsets.symmetric(horizontal: 14),
+                      height: 52,
+                      padding: const EdgeInsets.symmetric(horizontal: 12),
                       decoration: BoxDecoration(
-                        color: AppColors.cardSoft,
+                        color: const Color(0xFFF6F8F9),
                         borderRadius: BorderRadius.circular(14),
+                        border: Border.all(color: AuthColors.fieldBorder),
                       ),
                       child: const Row(
                         children: [
                           Icon(
                             Icons.smartphone_rounded,
-                            size: 22,
+                            size: 18,
                             color: AppColors.profilText,
                           ),
-                          SizedBox(width: 8),
+                          SizedBox(width: 6),
                           Text(
                             '+62',
                             style: TextStyle(
-                              fontSize: 16,
+                              fontSize: 15,
                               fontWeight: FontWeight.w700,
                               color: AppColors.profilText,
                             ),
@@ -360,21 +514,43 @@ class _DaftarScreenState extends State<DaftarScreen> {
                         textInputAction: TextInputAction.done,
                         inputFormatters: [FormatTelepon()],
                         autovalidateMode: AutovalidateMode.onUserInteraction,
-                        style: authTeksInput.copyWith(fontSize: 17),
+                        style: authTeksInput.copyWith(fontSize: 16),
                         validator: validasiTelepon,
+                        onChanged: (_) => setState(() {}),
                         onFieldSubmitted: (_) => _lanjut2(),
                         decoration: authDeco(
                           hint: '812-3456-7890',
-                          fill: AppColors.cardSoft,
-                        ).copyWith(
-                          enabledBorder: OutlineInputBorder(
-                            borderRadius: BorderRadius.circular(14),
-                            borderSide: BorderSide.none,
-                          ),
-                          border: OutlineInputBorder(
-                            borderRadius: BorderRadius.circular(14),
-                            borderSide: BorderSide.none,
-                          ),
+                          suffix: _telpC.text.isNotEmpty
+                              ? IconButton(
+                                  icon: const Icon(
+                                    Icons.cancel_outlined,
+                                    size: 18,
+                                    color: AppColors.hint,
+                                  ),
+                                  onPressed: () =>
+                                      setState(() => _telpC.clear()),
+                                )
+                              : null,
+                        ),
+                      ),
+                    ),
+                  ],
+                ),
+                const SizedBox(height: 12),
+                const Row(
+                  children: [
+                    Icon(
+                      Icons.info_outline_rounded,
+                      size: 15,
+                      color: AppColors.profilSubtext,
+                    ),
+                    SizedBox(width: 6),
+                    Expanded(
+                      child: Text(
+                        'Pastikan nomor terhubung dengan WhatsApp untuk menerima kode OTP.',
+                        style: TextStyle(
+                          fontSize: 12,
+                          color: AppColors.profilSubtext,
                         ),
                       ),
                     ),
@@ -384,20 +560,20 @@ class _DaftarScreenState extends State<DaftarScreen> {
             ),
           ),
         ),
-        const SizedBox(height: 20),
-        Container(
+        const SizedBox(height: 14),
+        AuthCard(
           padding: const EdgeInsets.all(16),
-          decoration: BoxDecoration(
-            color: AuthColors.infoBox,
-            borderRadius: BorderRadius.circular(18),
-          ),
           child: const Row(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
               CircleAvatar(
                 radius: 18,
                 backgroundColor: AppColors.primary,
-                child: Icon(Icons.lock_outline_rounded, size: 18, color: Colors.white),
+                child: Icon(
+                  Icons.verified_user_outlined,
+                  size: 18,
+                  color: Colors.white,
+                ),
               ),
               SizedBox(width: 12),
               Expanded(
@@ -407,7 +583,7 @@ class _DaftarScreenState extends State<DaftarScreen> {
                     Text(
                       'Jaminan Keamanan Data',
                       style: TextStyle(
-                        fontSize: 14.5,
+                        fontSize: 14,
                         fontWeight: FontWeight.w700,
                         color: AppColors.primary,
                       ),
@@ -416,8 +592,8 @@ class _DaftarScreenState extends State<DaftarScreen> {
                     Text(
                       'Nomor WhatsApp Anda hanya digunakan untuk konfirmasi penyewaan resmi RYOKOU, pengantaran unit, dan bantuan darurat 24 jam selama di Malang Raya. Bebas spam promosi.',
                       style: TextStyle(
-                        fontSize: 14,
-                        height: 1.5,
+                        fontSize: 13,
+                        height: 1.45,
                         color: AppColors.profilSubtext,
                       ),
                     ),
@@ -427,9 +603,9 @@ class _DaftarScreenState extends State<DaftarScreen> {
             ],
           ),
         ),
-        const SizedBox(height: 28),
+        const SizedBox(height: 24),
         AuthButton(label: 'Lanjut ke Halaman Berikutnya', onPressed: _lanjut2),
-        const SizedBox(height: 14),
+        const SizedBox(height: 10),
         _tombolUbahData(),
       ],
     );
@@ -444,43 +620,114 @@ class _DaftarScreenState extends State<DaftarScreen> {
     return AuthScaffold(
       key: const ValueKey('daftar-3'),
       title: 'Form Pendaftaran',
+      rightBadge: 'Langkah 3/3',
       onBack: _kembali,
-      langkah: 3,
-      children: [
-        const AuthHeader(
-          judul: 'Masukkan Alamat Email Anda',
-          subjudul:
-              'E-tiket booking rental, invoice resmi, dan kartu member RYOKOU akan dikirimkan ke email ini.',
+      progressWidget: Container(
+        padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
+        decoration: BoxDecoration(
+          color: Colors.white,
+          borderRadius: BorderRadius.circular(16),
+          boxShadow: const [
+            BoxShadow(
+              color: Color(0x0A000000),
+              blurRadius: 8,
+              offset: Offset(0, 2),
+            ),
+          ],
         ),
-        const SizedBox(height: 22),
+        child: const Row(
+          children: [
+            _LangkahChip(selesai: true, nomor: '1', label: 'Data Diri'),
+            Expanded(child: Divider(color: AppColors.primary, thickness: 1.5)),
+            _LangkahChip(selesai: true, nomor: '2', label: 'Verifikasi'),
+            Expanded(child: Divider(color: AppColors.primary, thickness: 1.5)),
+            _LangkahChip(selesai: false, nomor: '3', label: 'Email'),
+          ],
+        ),
+      ),
+      children: [
+        Align(
+          alignment: Alignment.centerLeft,
+          child: Container(
+            padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
+            decoration: BoxDecoration(
+              color: AuthColors.infoBg,
+              borderRadius: BorderRadius.circular(20),
+            ),
+            child: const Row(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                Icon(Icons.mail_outline_rounded, size: 13, color: AppColors.primary),
+                SizedBox(width: 5),
+                Text(
+                  'Langkah Terakhir',
+                  style: TextStyle(
+                    fontSize: 11,
+                    fontWeight: FontWeight.w700,
+                    color: AppColors.primary,
+                  ),
+                ),
+              ],
+            ),
+          ),
+        ),
+        const SizedBox(height: 10),
+        const Text(
+          'Masukkan Alamat Email\nAnda',
+          style: TextStyle(
+            fontSize: 22,
+            height: 1.2,
+            fontWeight: FontWeight.w800,
+            color: AppColors.profilText,
+          ),
+        ),
+        const SizedBox(height: 6),
+        const Text(
+          'E-tiket booking rental, invoice resmi, dan kartu member RYOKOU akan dikirimkan ke email ini.',
+          style: TextStyle(
+            fontSize: 13.5,
+            height: 1.45,
+            color: AppColors.profilSubtext,
+          ),
+        ),
+        const SizedBox(height: 18),
         Form(
           key: _form3,
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
-              Container(
-                padding: const EdgeInsets.all(18),
-                decoration: _kartuPutih(),
+              AuthCard(
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    const Row(
+                    Row(
                       children: [
-                        Expanded(
+                        const Expanded(
                           child: Text(
                             'Alamat Email Utama',
                             style: TextStyle(
-                              fontSize: 15,
+                              fontSize: 14.5,
                               fontWeight: FontWeight.w700,
                               color: AppColors.profilText,
                             ),
                           ),
                         ),
-                        Text(
-                          'Wajib diisi',
-                          style: TextStyle(
-                            fontSize: 12.5,
-                            color: AppColors.profilSubtext,
+                        Container(
+                          padding: const EdgeInsets.symmetric(
+                            horizontal: 8,
+                            vertical: 3,
+                          ),
+                          decoration: BoxDecoration(
+                            color: const Color(0xFFFDECEC),
+                            borderRadius: BorderRadius.circular(20),
+                          ),
+                          child: const Text(
+                            'Wajib diisi',
+                            style: TextStyle(
+                              fontSize: 11,
+                              fontWeight: FontWeight.w600,
+                              color: AuthColors.error,
+                            ),
                           ),
                         ),
                       ],
@@ -494,39 +741,28 @@ class _DaftarScreenState extends State<DaftarScreen> {
                       enableSuggestions: false,
                       autofillHints: const [AutofillHints.email],
                       autovalidateMode: AutovalidateMode.onUserInteraction,
-                      style: authTeksInput.copyWith(fontSize: 17),
+                      style: authTeksInput.copyWith(fontSize: 15.5),
                       validator: (v) =>
                           AuthService.validasiEmail(v) ?? _emailGalat,
                       onChanged: (_) => setState(() => _emailGalat = null),
                       onFieldSubmitted: (_) => _selesai(),
-                      decoration:
-                          authDeco(
-                            hint: 'budi.pratama@gmail.com',
-                            ikon: Icons.mail_outline_rounded,
-                            fill: AppColors.cardSoft,
-                            suffix: emailValid
-                                ? const Icon(
-                                    Icons.verified_rounded,
-                                    color: AppColors.primary,
-                                  )
-                                : null,
-                          ).copyWith(
-                            border: OutlineInputBorder(
-                              borderRadius: BorderRadius.circular(14),
-                              borderSide: BorderSide.none,
-                            ),
-                            enabledBorder: OutlineInputBorder(
-                              borderRadius: BorderRadius.circular(14),
-                              borderSide: BorderSide.none,
-                            ),
-                          ),
+                      decoration: authDeco(
+                        hint: 'budi.pratama@gmail.com',
+                        ikon: Icons.mail_outline_rounded,
+                        suffix: emailValid
+                            ? const Icon(
+                                Icons.check_circle_rounded,
+                                color: AppColors.primary,
+                              )
+                            : null,
+                      ),
                     ),
                     if (emailValid) ...[
-                      const SizedBox(height: 12),
+                      const SizedBox(height: 10),
                       Container(
                         padding: const EdgeInsets.symmetric(
                           horizontal: 12,
-                          vertical: 10,
+                          vertical: 9,
                         ),
                         decoration: BoxDecoration(
                           color: AuthColors.infoBg,
@@ -535,8 +771,8 @@ class _DaftarScreenState extends State<DaftarScreen> {
                         child: const Row(
                           children: [
                             Icon(
-                              Icons.check_circle_outline_rounded,
-                              size: 20,
+                              Icons.verified_rounded,
+                              size: 18,
                               color: AppColors.primary,
                             ),
                             SizedBox(width: 8),
@@ -544,7 +780,8 @@ class _DaftarScreenState extends State<DaftarScreen> {
                               child: Text(
                                 'Format email valid & siap menerima tiket',
                                 style: TextStyle(
-                                  fontSize: 13.5,
+                                  fontSize: 12.5,
+                                  fontWeight: FontWeight.w600,
                                   color: AppColors.primary,
                                 ),
                               ),
@@ -556,10 +793,9 @@ class _DaftarScreenState extends State<DaftarScreen> {
                   ],
                 ),
               ),
-
-              const SizedBox(height: 14),
+              const SizedBox(height: 12),
               _kartuSetuju(),
-              const SizedBox(height: 22),
+              const SizedBox(height: 20),
               AuthButton(
                 label: 'Selesaikan Pendaftaran & Mulai Sewa Motor',
                 onPressed: _setuju ? _selesai : null,
@@ -568,20 +804,15 @@ class _DaftarScreenState extends State<DaftarScreen> {
             ],
           ),
         ),
-        const SizedBox(height: 14),
+        const SizedBox(height: 10),
         _tombolUbahData(),
       ],
     );
   }
 
   Widget _kartuSetuju() {
-    return Container(
+    return AuthCard(
       padding: const EdgeInsets.all(16),
-      decoration: _kartuPutih().copyWith(
-        border: _setujuGalat
-            ? Border.all(color: AuthColors.error, width: 1.2)
-            : null,
-      ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
@@ -595,16 +826,25 @@ class _DaftarScreenState extends State<DaftarScreen> {
                 }),
                 child: AnimatedContainer(
                   duration: const Duration(milliseconds: 150),
-                  width: 30,
-                  height: 30,
-                  margin: const EdgeInsets.only(top: 2, right: 14),
+                  width: 26,
+                  height: 26,
+                  margin: const EdgeInsets.only(top: 2, right: 12),
                   decoration: BoxDecoration(
                     color: _setuju ? AppColors.primary : Colors.white,
                     borderRadius: BorderRadius.circular(6),
-                    border: Border.all(color: AppColors.primary, width: 2),
+                    border: Border.all(
+                      color: _setujuGalat
+                          ? AuthColors.error
+                          : AppColors.primary,
+                      width: 2,
+                    ),
                   ),
                   child: _setuju
-                      ? const Icon(Icons.check_rounded, size: 20, color: Colors.white)
+                      ? const Icon(
+                          Icons.check_rounded,
+                          size: 18,
+                          color: Colors.white,
+                        )
                       : null,
                 ),
               ),
@@ -612,16 +852,13 @@ class _DaftarScreenState extends State<DaftarScreen> {
                 child: Wrap(
                   crossAxisAlignment: WrapCrossAlignment.center,
                   children: [
-                    const Text(
-                      'Saya menyetujui ',
-                      style: _gayaSetuju,
-                    ),
+                    const Text('Saya menyetujui ', style: _gayaSetuju),
                     GestureDetector(
                       onTap: _bukaSyarat,
                       child: const Text(
                         'Syarat & Ketentuan',
                         style: TextStyle(
-                          fontSize: 15,
+                          fontSize: 13.5,
                           height: 1.5,
                           fontWeight: FontWeight.w800,
                           color: AppColors.primary,
@@ -651,7 +888,7 @@ class _DaftarScreenState extends State<DaftarScreen> {
   }
 
   static const _gayaSetuju = TextStyle(
-    fontSize: 15,
+    fontSize: 13.5,
     height: 1.5,
     color: AppColors.profilSubtext,
   );
@@ -660,23 +897,58 @@ class _DaftarScreenState extends State<DaftarScreen> {
     return Center(
       child: TextButton.icon(
         onPressed: _kembali,
-        icon: const Icon(Icons.edit_note_rounded, size: 20),
+        icon: const Icon(Icons.edit_outlined, size: 17),
         label: const Text(
           'Ubah Data Diri Sebelumnya',
-          style: TextStyle(fontSize: 15, fontWeight: FontWeight.w500),
+          style: TextStyle(fontSize: 13.5, fontWeight: FontWeight.w600),
         ),
         style: TextButton.styleFrom(foregroundColor: AppColors.profilSubtext),
       ),
     );
   }
+}
 
-  BoxDecoration _kartuPutih() => BoxDecoration(
-    color: Colors.white,
-    borderRadius: BorderRadius.circular(20),
-    boxShadow: const [
-      BoxShadow(color: AppColors.shadow, blurRadius: 12, offset: Offset(0, 3)),
-    ],
-  );
+class _LangkahChip extends StatelessWidget {
+  final bool selesai;
+  final String nomor;
+  final String label;
+  const _LangkahChip({
+    required this.selesai,
+    required this.nomor,
+    required this.label,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    return Row(
+      mainAxisSize: MainAxisSize.min,
+      children: [
+        CircleAvatar(
+          radius: 11,
+          backgroundColor: AppColors.primary,
+          child: selesai
+              ? const Icon(Icons.check_rounded, size: 13, color: Colors.white)
+              : Text(
+                  nomor,
+                  style: const TextStyle(
+                    fontSize: 11,
+                    fontWeight: FontWeight.w700,
+                    color: Colors.white,
+                  ),
+                ),
+        ),
+        const SizedBox(width: 5),
+        Text(
+          label,
+          style: TextStyle(
+            fontSize: 11.5,
+            fontWeight: selesai ? FontWeight.w600 : FontWeight.w800,
+            color: AppColors.profilText,
+          ),
+        ),
+      ],
+    );
+  }
 }
 
 // =====================================================================

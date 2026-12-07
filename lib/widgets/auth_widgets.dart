@@ -8,16 +8,22 @@ import 'common_widgets.dart';
 
 /// Warna tambahan khusus halaman autentikasi.
 class AuthColors {
-  static const stepOff = Color(0xFFE1E7EC);
+  static const stepOff = Color(0xFFD9E6EA);
   static const fieldBorder = Color(0xFFE6EBED);
   static const error = Color(0xFFD32F2F);
   static const infoBg = Color(0xFFE3F3F8);
   static const infoBox = Color(0xFFECEEEF);
   static const ok = Color(0xFF1B7F4B);
+  static const gradTop = Color(0xFFCFE8EC);
+  static const gradMid = Color(0xFFEAF5F7);
+  static const gradBottom = Color(0xFFC7E3E8);
+  static const loginGradTop = Color(0xFF7CB2BC);
+  static const loginGradMid = Color(0xFFA7CFD7);
+  static const loginGradBottom = Color(0xFF5D99A4);
 }
 
 // ---------------------------------------------------------------------
-//  Kerangka halaman: tombol kembali + judul + progress + isi
+//  Kerangka halaman: gradasi lembut + app bar + progress + isi
 // ---------------------------------------------------------------------
 
 class AuthScaffold extends StatelessWidget {
@@ -27,6 +33,16 @@ class AuthScaffold extends StatelessWidget {
   /// Jumlah segmen progress yang terisi (1..[totalLangkah]). Null = tanpa progress.
   final int? langkah;
   final int totalLangkah;
+
+  /// Widget custom di bawah app bar (menggantikan bar progress default jika diisi).
+  final Widget? progressWidget;
+
+  /// Pill kecil di kanan app bar (mis. "2/3" atau "Langkah 3/3").
+  final String? rightBadge;
+
+  /// true untuk gradasi teal lebih pekat seperti pada halaman Form Masuk.
+  final bool modeLoginGelap;
+
   final List<Widget> children;
 
   /// Widget yang menempel di bagian bawah halaman (mis. tautan Masuk/Beranda).
@@ -39,78 +55,172 @@ class AuthScaffold extends StatelessWidget {
     required this.children,
     this.langkah,
     this.totalLangkah = 3,
+    this.progressWidget,
+    this.rightBadge,
+    this.modeLoginGelap = false,
     this.bawah,
   });
 
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      backgroundColor: AppColors.pageBg,
-      body: SafeArea(
-        child: Column(
-          children: [
-            SizedBox(
-              height: 56,
-              child: Stack(
-                alignment: Alignment.center,
-                children: [
-                  if (onBack != null)
-                    Align(
-                      alignment: Alignment.centerLeft,
-                      child: IconButton(
-                        tooltip: tr('Kembali'),
-                        onPressed: onBack,
-                        padding: const EdgeInsets.symmetric(horizontal: 20),
-                        icon: const Icon(
-                          Icons.arrow_back_rounded,
-                          color: AppColors.profilText,
+      body: Container(
+        decoration: BoxDecoration(
+          gradient: LinearGradient(
+            begin: Alignment.topCenter,
+            end: Alignment.bottomCenter,
+            colors: modeLoginGelap
+                ? const [
+                    AuthColors.loginGradTop,
+                    AuthColors.loginGradMid,
+                    AuthColors.loginGradBottom,
+                  ]
+                : const [
+                    AuthColors.gradTop,
+                    AuthColors.gradMid,
+                    AuthColors.gradBottom,
+                  ],
+            stops: const [0.0, 0.5, 1.0],
+          ),
+        ),
+        child: SafeArea(
+          child: Column(
+            children: [
+              SizedBox(
+                height: 56,
+                child: Stack(
+                  alignment: Alignment.center,
+                  children: [
+                    if (onBack != null)
+                      Align(
+                        alignment: Alignment.centerLeft,
+                        child: Padding(
+                          padding: const EdgeInsets.only(left: 12),
+                          child: Material(
+                            color: Colors.white.withAlpha(200),
+                            shape: const CircleBorder(),
+                            child: InkWell(
+                              customBorder: const CircleBorder(),
+                              onTap: onBack,
+                              child: const Padding(
+                                padding: EdgeInsets.all(8),
+                                child: Icon(
+                                  Icons.arrow_back_rounded,
+                                  size: 22,
+                                  color: AppColors.profilText,
+                                ),
+                              ),
+                            ),
+                          ),
+                        ),
+                      ),
+                    Text(
+                      title,
+                      style: TextStyle(
+                        fontSize: 16,
+                        fontWeight: FontWeight.w700,
+                        color: modeLoginGelap
+                            ? Colors.white
+                            : AppColors.profilText,
+                      ),
+                    ),
+                    if (rightBadge != null)
+                      Align(
+                        alignment: Alignment.centerRight,
+                        child: Container(
+                          margin: const EdgeInsets.only(right: 16),
+                          padding: const EdgeInsets.symmetric(
+                            horizontal: 10,
+                            vertical: 4,
+                          ),
+                          decoration: BoxDecoration(
+                            color: AuthColors.infoBg,
+                            borderRadius: BorderRadius.circular(20),
+                            border: Border.all(
+                              color: AppColors.primary.withAlpha(45),
+                            ),
+                          ),
+                          child: Text(
+                            rightBadge!,
+                            style: const TextStyle(
+                              fontSize: 11.5,
+                              fontWeight: FontWeight.w700,
+                              color: AppColors.primary,
+                            ),
+                          ),
+                        ),
+                      ),
+                  ],
+                ),
+              ),
+              if (progressWidget != null)
+                Padding(
+                  padding: const EdgeInsets.symmetric(horizontal: 20),
+                  child: progressWidget!,
+                )
+              else if (langkah != null)
+                Padding(
+                  padding: const EdgeInsets.symmetric(horizontal: 20),
+                  child: AuthStepBar(total: totalLangkah, aktif: langkah!),
+                ),
+              Expanded(
+                child: CustomScrollView(
+                  keyboardDismissBehavior:
+                      ScrollViewKeyboardDismissBehavior.onDrag,
+                  slivers: [
+                    SliverPadding(
+                      padding: const EdgeInsets.fromLTRB(20, 18, 20, 24),
+                      sliver: SliverFillRemaining(
+                        hasScrollBody: false,
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.stretch,
+                          children: [
+                            ...children,
+                            if (bawah != null) ...[
+                              const Spacer(),
+                              const SizedBox(height: 22),
+                              bawah!,
+                            ],
+                          ],
                         ),
                       ),
                     ),
-                  Text(
-                    title,
-                    style: const TextStyle(
-                      fontSize: 15,
-                      fontWeight: FontWeight.w600,
-                      color: AppColors.profilText,
-                    ),
-                  ),
-                ],
+                  ],
+                ),
               ),
-            ),
-            if (langkah != null)
-              Padding(
-                padding: const EdgeInsets.symmetric(horizontal: 20),
-                child: AuthStepBar(total: totalLangkah, aktif: langkah!),
-              ),
-            Expanded(
-              child: CustomScrollView(
-                keyboardDismissBehavior:
-                    ScrollViewKeyboardDismissBehavior.onDrag,
-                slivers: [
-                  SliverPadding(
-                    padding: const EdgeInsets.fromLTRB(20, 24, 20, 24),
-                    sliver: SliverFillRemaining(
-                      hasScrollBody: false,
-                      child: Column(
-                        crossAxisAlignment: CrossAxisAlignment.stretch,
-                        children: [
-                          ...children,
-                          if (bawah != null) ...[
-                            const Spacer(),
-                            const SizedBox(height: 24),
-                            bawah!,
-                          ],
-                        ],
-                      ),
-                    ),
-                  ),
-                ],
-              ),
-            ),
-          ],
+            ],
+          ),
         ),
       ),
+    );
+  }
+}
+
+class AuthCard extends StatelessWidget {
+  final Widget child;
+  final EdgeInsets padding;
+  const AuthCard({
+    super.key,
+    required this.child,
+    this.padding = const EdgeInsets.all(20),
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      padding: padding,
+      decoration: BoxDecoration(
+        color: Colors.white,
+        borderRadius: BorderRadius.circular(24),
+        boxShadow: const [
+          BoxShadow(
+            color: Color(0x0F06414B),
+            blurRadius: 18,
+            offset: Offset(0, 6),
+          ),
+        ],
+      ),
+      child: child,
     );
   }
 }
@@ -153,21 +263,28 @@ class AuthLogoBox extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Container(
-      width: 64,
-      height: 64,
+      width: 58,
+      height: 58,
       padding: const EdgeInsets.all(8),
       decoration: BoxDecoration(
-        color: ikon == null ? const Color(0xFFE9F1F3) : AuthColors.infoBg,
-        borderRadius: BorderRadius.circular(18),
+        color: ikon == null ? Colors.white : AuthColors.infoBg,
+        borderRadius: BorderRadius.circular(16),
+        boxShadow: const [
+          BoxShadow(
+            color: Color(0x0F000000),
+            blurRadius: 10,
+            offset: Offset(0, 3),
+          ),
+        ],
       ),
       child: ikon == null
           ? const AssetImg(
               AppAssets.logo,
-              width: 48,
-              height: 48,
+              width: 42,
+              height: 42,
               fallbackIcon: Icons.two_wheeler,
             )
-          : Icon(ikon, size: 30, color: AppColors.primary),
+          : Icon(ikon, size: 28, color: AppColors.primary),
     );
   }
 }
@@ -199,16 +316,26 @@ class AuthHeader extends StatelessWidget {
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
               if (eyebrow != null) ...[
-                Text(
-                  eyebrow!,
-                  style: const TextStyle(
-                    fontSize: 11,
-                    letterSpacing: 0.6,
-                    fontWeight: FontWeight.w600,
-                    color: AppColors.profilSubtext,
+                Container(
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: 10,
+                    vertical: 4,
+                  ),
+                  decoration: BoxDecoration(
+                    color: AuthColors.infoBg,
+                    borderRadius: BorderRadius.circular(20),
+                  ),
+                  child: Text(
+                    eyebrow!,
+                    style: const TextStyle(
+                      fontSize: 10.5,
+                      letterSpacing: 0.5,
+                      fontWeight: FontWeight.w700,
+                      color: AppColors.primary,
+                    ),
                   ),
                 ),
-                const SizedBox(height: 4),
+                const SizedBox(height: 8),
               ],
               Text(
                 judul,
@@ -223,7 +350,7 @@ class AuthHeader extends StatelessWidget {
               Text(
                 subjudul,
                 style: const TextStyle(
-                  fontSize: 14,
+                  fontSize: 13.5,
                   height: 1.45,
                   color: AppColors.profilSubtext,
                 ),
@@ -253,7 +380,7 @@ class AuthLabel extends StatelessWidget {
         TextSpan(
           text: teks,
           style: const TextStyle(
-            fontSize: 15,
+            fontSize: 14.5,
             fontWeight: FontWeight.w700,
             color: AppColors.profilText,
           ),
@@ -262,7 +389,7 @@ class AuthLabel extends StatelessWidget {
               TextSpan(
                 text: '  $catatan',
                 style: const TextStyle(
-                  fontSize: 13,
+                  fontSize: 12.5,
                   fontWeight: FontWeight.w400,
                   color: AppColors.hint,
                 ),
@@ -276,24 +403,24 @@ class AuthLabel extends StatelessWidget {
 
 OutlineInputBorder _batas(Color warna, [double lebar = 1]) =>
     OutlineInputBorder(
-      borderRadius: BorderRadius.circular(18),
+      borderRadius: BorderRadius.circular(14),
       borderSide: BorderSide(color: warna, width: lebar),
     );
 
-/// Dekorasi field putih membulat seperti di desain.
+/// Dekorasi field lembut di dalam kartu putih.
 InputDecoration authDeco({
   required String hint,
   IconData? ikon,
   Widget? suffix,
-  Color fill = Colors.white,
+  Color fill = const Color(0xFFF6F8F9),
 }) {
   return InputDecoration(
     hintText: hint.isEmpty ? null : tr(hint),
-    hintStyle: const TextStyle(fontSize: 15, color: AppColors.hint),
+    hintStyle: const TextStyle(fontSize: 14.5, color: AppColors.hint),
     filled: true,
     fillColor: fill,
-    contentPadding: const EdgeInsets.symmetric(vertical: 18, horizontal: 16),
-    prefixIcon: ikon == null ? null : Icon(ikon, size: 22),
+    contentPadding: const EdgeInsets.symmetric(vertical: 16, horizontal: 14),
+    prefixIcon: ikon == null ? null : Icon(ikon, size: 20),
     prefixIconColor: AppColors.hint,
     suffixIcon: suffix,
     errorMaxLines: 2,
@@ -307,7 +434,7 @@ InputDecoration authDeco({
 }
 
 const TextStyle authTeksInput = TextStyle(
-  fontSize: 15,
+  fontSize: 14.5,
   color: AppColors.profilText,
 );
 
@@ -394,7 +521,7 @@ class AuthButton extends StatelessWidget {
   Widget build(BuildContext context) {
     final aktif = onPressed != null;
     return SizedBox(
-      height: 56,
+      height: 52,
       child: ElevatedButton(
         onPressed: loading ? null : onPressed,
         style: ElevatedButton.styleFrom(
@@ -406,10 +533,12 @@ class AuthButton extends StatelessWidget {
           disabledForegroundColor: loading
               ? Colors.white
               : AppColors.tombolNonaktifText,
-          elevation: aktif && !loading ? 6 : 0,
-          shadowColor: AppColors.primary.withAlpha(90),
+          elevation: aktif && !loading ? 4 : 0,
+          shadowColor: AppColors.primary.withAlpha(80),
           padding: const EdgeInsets.symmetric(horizontal: 16),
-          shape: const StadiumBorder(),
+          shape: RoundedRectangleBorder(
+            borderRadius: BorderRadius.circular(14),
+          ),
         ),
         child: loading
             ? const SizedBox(
@@ -430,14 +559,14 @@ class AuthButton extends StatelessWidget {
                         label,
                         maxLines: 1,
                         style: const TextStyle(
-                          fontSize: 16,
-                          fontWeight: FontWeight.w600,
+                          fontSize: 15,
+                          fontWeight: FontWeight.w700,
                         ),
                       ),
                     ),
                   ),
-                  const SizedBox(width: 10),
-                  Icon(ikon, size: 22),
+                  const SizedBox(width: 8),
+                  Icon(ikon, size: 20),
                 ],
               ),
       ),
@@ -466,17 +595,17 @@ class AuthLinkRow extends StatelessWidget {
       children: [
         Text(
           '$awalan ',
-          style: const TextStyle(fontSize: 15, color: AppColors.profilText),
+          style: const TextStyle(fontSize: 14, color: AppColors.profilText),
         ),
         InkWell(
           onTap: onTap,
           borderRadius: BorderRadius.circular(6),
           child: Padding(
-            padding: const EdgeInsets.symmetric(vertical: 6, horizontal: 2),
+            padding: const EdgeInsets.symmetric(vertical: 4, horizontal: 2),
             child: Text(
               tautan,
               style: const TextStyle(
-                fontSize: 15,
+                fontSize: 14,
                 fontWeight: FontWeight.w800,
                 color: AppColors.primary,
               ),
@@ -495,29 +624,36 @@ class AuthInfoRow extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return Row(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        const Padding(
-          padding: EdgeInsets.only(top: 1),
-          child: Icon(
-            Icons.info_outline_rounded,
-            size: 18,
-            color: AppColors.profilSubtext,
-          ),
-        ),
-        const SizedBox(width: 10),
-        Expanded(
-          child: Text(
-            teks,
-            style: const TextStyle(
-              fontSize: 13,
-              height: 1.4,
-              color: AppColors.profilSubtext,
+    return Container(
+      padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
+      decoration: BoxDecoration(
+        color: AuthColors.infoBg.withAlpha(170),
+        borderRadius: BorderRadius.circular(12),
+      ),
+      child: Row(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          const Padding(
+            padding: EdgeInsets.only(top: 1),
+            child: Icon(
+              Icons.info_outline_rounded,
+              size: 16,
+              color: AppColors.primary,
             ),
           ),
-        ),
-      ],
+          const SizedBox(width: 8),
+          Expanded(
+            child: Text(
+              teks,
+              style: const TextStyle(
+                fontSize: 12.5,
+                height: 1.4,
+                color: AppColors.profilSubtext,
+              ),
+            ),
+          ),
+        ],
+      ),
     );
   }
 }
@@ -594,7 +730,7 @@ class OtpField extends StatelessWidget {
                 for (var i = 0; i < panjang; i++)
                   Expanded(
                     child: Padding(
-                      padding: EdgeInsets.only(left: i == 0 ? 0 : 10),
+                      padding: EdgeInsets.only(left: i == 0 ? 0 : 8),
                       child: _kotak(
                         isi: i < kode.length ? kode[i] : null,
                         aktif: focusNode.hasFocus && i == kode.length,
@@ -603,7 +739,6 @@ class OtpField extends StatelessWidget {
                   ),
               ],
             ),
-            // TextField transparan di atas kotak: menangkap ketikan & tap.
             Positioned.fill(
               child: Opacity(
                 opacity: 0,
@@ -635,35 +770,28 @@ class OtpField extends StatelessWidget {
         ? AuthColors.error
         : aktif
         ? AppColors.primary
-        : Colors.transparent;
+        : AuthColors.fieldBorder;
     return AspectRatio(
-      aspectRatio: 0.78,
+      aspectRatio: 0.82,
       child: Container(
         alignment: Alignment.center,
         decoration: BoxDecoration(
-          color: Colors.white,
-          borderRadius: BorderRadius.circular(14),
-          border: Border.all(color: warnaBatas, width: 1.6),
-          boxShadow: const [
-            BoxShadow(
-              color: AppColors.shadow,
-              blurRadius: 8,
-              offset: Offset(0, 2),
-            ),
-          ],
+          color: const Color(0xFFF6F8F9),
+          borderRadius: BorderRadius.circular(12),
+          border: Border.all(color: warnaBatas, width: 1.5),
         ),
         child: isi != null
             ? Text(
                 isi,
                 style: const TextStyle(
-                  fontSize: 24,
+                  fontSize: 22,
                   fontWeight: FontWeight.w700,
                   color: AppColors.profilText,
                 ),
               )
             : Container(
-                width: 10,
-                height: 10,
+                width: 8,
+                height: 8,
                 decoration: const BoxDecoration(
                   color: Color(0xFFA9B8C0),
                   shape: BoxShape.circle,
