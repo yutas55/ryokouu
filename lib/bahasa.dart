@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart' hide Text;
+import 'package:google_fonts/google_fonts.dart';
 import 'package:flutter/widgets.dart' as w show Text;
 
 // =====================================================================
@@ -217,12 +218,23 @@ class Text extends StatelessWidget {
   final TextHeightBehavior? textHeightBehavior;
   final Color? selectionColor;
 
+  TextStyle? _styleDenganFont() {
+    if (style == null || style!.fontFamily != null) return style;
+    final ukuran = style!.fontSize ?? 14;
+    return style!.copyWith(
+      fontFamily: ukuran >= 18
+          ? GoogleFonts.outfit().fontFamily
+          : GoogleFonts.plusJakartaSans().fontFamily,
+    );
+  }
+
   @override
   Widget build(BuildContext context) {
+    final efektifStyle = _styleDenganFont();
     if (data != null) {
       return w.Text(
         tr(data!),
-        style: style,
+        style: efektifStyle,
         strutStyle: strutStyle,
         textAlign: textAlign,
         textDirection: textDirection,
@@ -239,7 +251,7 @@ class Text extends StatelessWidget {
     }
     return w.Text.rich(
       _terjemahSpan(textSpan!),
-      style: style,
+      style: efektifStyle,
       strutStyle: strutStyle,
       textAlign: textAlign,
       textDirection: textDirection,

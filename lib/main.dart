@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart' hide Text;
+import 'package:google_fonts/google_fonts.dart';
 import 'package:ryokou/bahasa.dart';
 
 import 'akses_ditolak_screen.dart';
@@ -92,6 +93,20 @@ class _RyokouAppState extends State<RyokouApp> {
     return const BerandaScreen();
   }
 
+  TextTheme _bangunTextTheme(TextTheme dasar) {
+    final jakarta = GoogleFonts.plusJakartaSans().fontFamily;
+    final outfit = GoogleFonts.outfit().fontFamily;
+    return dasar.apply(fontFamily: jakarta).copyWith(
+      displayLarge: dasar.displayLarge?.copyWith(fontFamily: outfit),
+      displayMedium: dasar.displayMedium?.copyWith(fontFamily: outfit),
+      displaySmall: dasar.displaySmall?.copyWith(fontFamily: outfit),
+      headlineLarge: dasar.headlineLarge?.copyWith(fontFamily: outfit),
+      headlineMedium: dasar.headlineMedium?.copyWith(fontFamily: outfit),
+      headlineSmall: dasar.headlineSmall?.copyWith(fontFamily: outfit),
+      titleLarge: dasar.titleLarge?.copyWith(fontFamily: outfit),
+    );
+  }
+
   @override
   Widget build(BuildContext context) {
     return MaterialApp(
@@ -102,6 +117,7 @@ class _RyokouAppState extends State<RyokouApp> {
         useMaterial3: true,
         brightness: Brightness.light,
         scaffoldBackgroundColor: AppColors.pageBg,
+        textTheme: _bangunTextTheme(ThemeData.light().textTheme),
         colorScheme: ColorScheme.fromSeed(
           seedColor: AppColors.primary,
           brightness: Brightness.light,
@@ -111,6 +127,7 @@ class _RyokouAppState extends State<RyokouApp> {
         useMaterial3: true,
         brightness: Brightness.dark,
         scaffoldBackgroundColor: AppColors.darkPageBg,
+        textTheme: _bangunTextTheme(ThemeData.dark().textTheme),
         cardColor: AppColors.darkSurface,
         dividerColor: AppColors.darkBorder,
         colorScheme: ColorScheme.fromSeed(
@@ -125,6 +142,13 @@ class _RyokouAppState extends State<RyokouApp> {
         ),
 
       ),
+      builder: (context, child) {
+        final mq = MediaQuery.of(context);
+        return MediaQuery(
+          data: mq.copyWith(boldText: false),
+          child: child!,
+        );
+      },
       home: const SplashScreen(),
       onGenerateRoute: (settings) {
         final page = _bangunHalaman(settings);
